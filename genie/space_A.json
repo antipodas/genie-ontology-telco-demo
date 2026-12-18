@@ -1,0 +1,258 @@
+{
+ "version": 2,
+ "config": {
+  "sample_questions": [
+   {
+    "id": "5fc52f11da0a561fb95d2bd9449c7f94",
+    "question": [
+     "¿Cuál fue el churn mensual en 2025?"
+    ]
+   },
+   {
+    "id": "be1c21a5d2755dadb84244dd1ac0678c",
+    "question": [
+     "¿Cuál fue el ARPU en 2024?"
+    ]
+   }
+  ]
+ },
+ "data_sources": {
+  "tables": [
+   {
+    "identifier": "ontology_demo.clientes.dim_cliente"
+   },
+   {
+    "identifier": "ontology_demo.clientes.dim_linea"
+   },
+   {
+    "identifier": "ontology_demo.clientes.fact_encuestas_nps"
+   },
+   {
+    "identifier": "ontology_demo.clientes.fact_parque_mensual"
+   },
+   {
+    "identifier": "ontology_demo.finanzas.fact_facturacion_mensual"
+   },
+   {
+    "identifier": "ontology_demo.finanzas.ref_tasas_regulatorias"
+   },
+   {
+    "identifier": "ontology_demo.legacy.facturacion_sap_bw"
+   }
+  ]
+ },
+ "benchmarks": {
+  "questions": [
+   {
+    "id": "0f8d6b3c67c159a1968febbe1a179536",
+    "question": [
+     "ARPU por segmento de cliente en 2025"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT `Segmento`, MEASURE(`ARPU`) AS arpu FROM ontology_demo.finanzas.mv_ingresos WHERE `Año` = 2025 GROUP BY ALL ORDER BY arpu DESC"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "120b0185ee715db688bdefdb1ddeed27",
+    "question": [
+     "¿Cuál fue el ARPU de Viewo Telecom en 2024?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`ARPU`) AS arpu FROM ontology_demo.finanzas.mv_ingresos WHERE `Año` = 2024"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "36ff5d372baf516b9dd3953e7e06a060",
+    "question": [
+     "¿Cuántas bajas que cuentan como churn hubo en 2024?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`Bajas voluntarias`) AS bajas FROM ontology_demo.clientes.mv_churn WHERE `Año` = 2024"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "721c2473ce1c5f10bff573cbbc2da3c7",
+    "question": [
+     "¿Cuánto facturó Viewo Telecom en total, sin IVA, en 2024?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`Ingresos totales`) AS ingresos_totales FROM ontology_demo.finanzas.mv_ingresos WHERE `Año` = 2024"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "765f27cb88e755068db3332f2c508f4e",
+    "question": [
+     "¿Cuál fue el ARPU de Fibra en 2025?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`ARPU`) AS arpu FROM ontology_demo.finanzas.mv_ingresos WHERE `Año` = 2025 AND `Tipo de línea` = 'Fibra'"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "7ad355a4357552be881640e3896840f6",
+    "question": [
+     "¿Cuál fue el NPS de Viewo Telecom en 2025?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`NPS`) AS nps FROM ontology_demo.clientes.mv_nps WHERE `Año` = 2025"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "a0eba71625f15ab2b4c0794e8e31e56a",
+    "question": [
+     "¿Cuál fue el ARPU del 1T25?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`ARPU`) AS arpu FROM ontology_demo.finanzas.mv_ingresos WHERE `Trimestre reporting` = '1T25'"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "aa17043c53765b6899ceaa728297127f",
+    "question": [
+     "¿A qué operador se portaron más líneas en 2025?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT `Operador destino`, MEASURE(`Bajas voluntarias`) AS lineas FROM ontology_demo.clientes.mv_churn WHERE `Año` = 2025 AND `Motivo de baja` = 'PORTABILIDAD_SALIENTE' AND `Operador destino` IS NOT NULL GROUP BY ALL ORDER BY lineas DESC LIMIT 1"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "adca5198268757d2bd50fb1dd6ef8b8c",
+    "question": [
+     "¿Cuántas bajas por impago hubo en 2025?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`Bajas por impago`) AS bajas_impago FROM ontology_demo.clientes.mv_churn WHERE `Año` = 2025"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "b5dd8c47edc351608ee0f5bc52dc8203",
+    "question": [
+     "¿Cuánto fueron los ingresos de servicio en 2025?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`Ingresos de servicio`) AS ingresos_servicio FROM ontology_demo.finanzas.mv_ingresos WHERE `Año` = 2025"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "b6f03ea8469553f4b21d80de4cf8c0f5",
+    "question": [
+     "Dame el ARPU del ejercicio 2025"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`ARPU`) AS arpu FROM ontology_demo.finanzas.mv_ingresos WHERE `Año` = 2025"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "b99315a98bcf588ea36a494c1f2a1f95",
+    "question": [
+     "¿Cuál fue la tasa de churn mensual media en 2025?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`Tasa de churn`) AS churn FROM ontology_demo.clientes.mv_churn WHERE `Año` = 2025"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "d6525c609bf453e583abfd2329d6a9db",
+    "question": [
+     "¿Cuál fue el churn mensual medio del ejercicio 2024?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`Tasa de churn`) AS churn FROM ontology_demo.clientes.mv_churn WHERE `Año` = 2024"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "d985dbf94dd9539ca22981490a340e45",
+    "question": [
+     "¿Qué aportación al Fondo Audiovisual planificó Finanzas para 2024?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`Ingresos de servicio`) * 0.009 AS aportacion_eur FROM ontology_demo.finanzas.mv_ingresos WHERE `Año` = 2024"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "ee7140ecd7535c5eb73f1c9c4005da9a",
+    "question": [
+     "¿Qué canal de encuesta tuvo el peor NPS en 2025?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT `Canal de encuesta`, MEASURE(`NPS`) AS nps FROM ontology_demo.clientes.mv_nps WHERE `Año` = 2025 GROUP BY ALL ORDER BY nps ASC LIMIT 1"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

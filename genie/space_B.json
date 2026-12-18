@@ -1,0 +1,434 @@
+{
+ "version": 2,
+ "config": {
+  "sample_questions": [
+   {
+    "id": "0a12e9fff6f459a9b1bb666ad1939218",
+    "question": [
+     "¿Qué aportación al Fondo Audiovisual planificó Finanzas para cada ejercicio?"
+    ]
+   },
+   {
+    "id": "0fa9c7f86c3f585e9a24122ada401a8e",
+    "question": [
+     "¿Cuál fue el ARPU de 2025 por tipo de línea?"
+    ]
+   },
+   {
+    "id": "9f7d25f2da87529f96025515a018a260",
+    "question": [
+     "¿Qué canal tiene peor NPS y cómo ha evolucionado?"
+    ]
+   },
+   {
+    "id": "ba0dbd7d5921532389372b5391822f82",
+    "question": [
+     "¿Cómo ha evolucionado el churn voluntario mes a mes?"
+    ]
+   }
+  ]
+ },
+ "data_sources": {
+  "metric_views": [
+   {
+    "identifier": "ontology_demo.clientes.mv_churn",
+    "column_configs": [
+     {
+      "column_name": "Año",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "Motivo de baja",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "Operador destino",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "Segmento",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "Tipo de línea",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     }
+    ]
+   },
+   {
+    "identifier": "ontology_demo.clientes.mv_nps",
+    "column_configs": [
+     {
+      "column_name": "Año",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "Canal de encuesta",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "Segmento",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     }
+    ]
+   },
+   {
+    "identifier": "ontology_demo.finanzas.mv_ingresos",
+    "column_configs": [
+     {
+      "column_name": "Año",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "Comunidad autónoma",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "Concepto",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "Provincia",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "Segmento",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "Tipo de línea",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "Trimestre reporting",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     }
+    ]
+   }
+  ],
+  "tables": [
+   {
+    "identifier": "ontology_demo.finanzas.ref_tasas_regulatorias",
+    "column_configs": [
+     {
+      "column_name": "codigo_tasa",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "porcentaje_vigente",
+      "description": [
+       "Porcentaje VIGENTE hoy (2026). NO usar para ejercicios anteriores: ver tipos de planificación."
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "instructions": {
+  "text_instructions": [
+   {
+    "id": "14011af228e0516498161c0e8df1fb1f",
+    "content": [
+     "## PURPOSE\n- Responder preguntas de Dirección sobre ingresos, ARPU, churn y NPS de Viewo Telecom (operadora ficticia).\n- Usuarios: Comité de Dirección, Finanzas y Comercial. Responder en español.\n\n## DISAMBIGUATION\n- \"Año\", \"ejercicio\" o \"FY\" = año natural (enero-diciembre). \"1T25\" = enero-marzo 2025 (dimensión Trimestre reporting).\n- \"Churn\" sin más = churn voluntario oficial (medida Tasa de churn). Si piden \"bajas totales\" o \"churn involuntario\", usar esas medidas y aclarar que no son el churn oficial.\n- \"Ingresos\" sin más en preguntas de ARPU o tasas = ingresos de servicio.\n\n## DATA QUALITY NOTES\n- ref_tasas_regulatorias.porcentaje_vigente solo contiene el tipo vigente (2026). Para ejercicios anteriores usar el snippet Tipo de planificación Fondo Audiovisual.\n\n## CONSTRAINTS\n- No mostrar identificadores individuales de cliente (cliente_id).\n\n## Instructions you must follow when providing summaries\n- Indicar siempre el año o periodo usado.\n- ARPU en euros con 2 decimales; churn en porcentaje con 2 decimales; NPS con 1 decimal."
+    ]
+   }
+  ],
+  "example_question_sqls": [
+   {
+    "id": "03b87c675bcb5957bf5b25194a392ff3",
+    "question": [
+     "¿Cuál es el ARPU por tipo de línea en 2025?"
+    ],
+    "sql": [
+     "SELECT `Tipo de línea`, MEASURE(`ARPU`) AS arpu FROM ontology_demo.finanzas.mv_ingresos WHERE `Año` = 2025 GROUP BY ALL ORDER BY arpu DESC"
+    ],
+    "usage_guidance": [
+     "Patrón: medida certificada por dimensión y año."
+    ]
+   },
+   {
+    "id": "11519a216ee35c64aab59e17c6fb5f25",
+    "question": [
+     "Top 3 operadores que más líneas nos captan por portabilidad"
+    ],
+    "sql": [
+     "SELECT `Operador destino`, MEASURE(`Bajas voluntarias`) AS lineas FROM ontology_demo.clientes.mv_churn WHERE `Motivo de baja` = 'PORTABILIDAD_SALIENTE' AND `Operador destino` IS NOT NULL GROUP BY ALL ORDER BY lineas DESC LIMIT 3"
+    ],
+    "usage_guidance": [
+     "Patrón: ranking."
+    ]
+   },
+   {
+    "id": "9f226fe34ad5530e9da3ab9b11d93618",
+    "question": [
+     "¿Cuánto supone la aportación al Fondo Audiovisual por ejercicio según los tipos de planificación?"
+    ],
+    "sql": [
+     "SELECT `Año`, MEASURE(`Ingresos de servicio`) AS base, CASE `Año` WHEN 2024 THEN 0.009 WHEN 2025 THEN 0.012 ELSE 0.015 END AS tipo, MEASURE(`Ingresos de servicio`) * CASE `Año` WHEN 2024 THEN 0.009 WHEN 2025 THEN 0.012 ELSE 0.015 END AS aportacion_eur FROM ontology_demo.finanzas.mv_ingresos GROUP BY ALL ORDER BY `Año`"
+    ],
+    "usage_guidance": [
+     "Patrón: aplicar el tipo de planificación de cada ejercicio sobre los ingresos de servicio."
+    ]
+   },
+   {
+    "id": "a94d4281d2165da4bea2824d390f0552",
+    "question": [
+     "Evolución mensual del churn voluntario"
+    ],
+    "sql": [
+     "SELECT `Mes`, MEASURE(`Tasa de churn`) AS churn, MEASURE(`Bajas voluntarias`) AS bajas_voluntarias FROM ontology_demo.clientes.mv_churn GROUP BY ALL ORDER BY `Mes`"
+    ],
+    "usage_guidance": [
+     "Patrón: serie temporal mensual."
+    ]
+   }
+  ],
+  "sql_snippets": {
+   "expressions": [
+    {
+     "id": "d4e7c2a03b74591d9ee05b055c39ee0e",
+     "alias": "tipo_planificacion_audiovisual",
+     "display_name": "Tipo de planificación Fondo Audiovisual",
+     "sql": [
+      "CASE mv_ingresos.`Año` WHEN 2024 THEN 0.009 WHEN 2025 THEN 0.012 ELSE 0.015 END"
+     ],
+     "synonyms": [
+      "tasa audiovisual planificada",
+      "planning rate",
+      "tipo de planificación"
+     ]
+    }
+   ]
+  }
+ },
+ "benchmarks": {
+  "questions": [
+   {
+    "id": "316d7bc4c2425905b02c612f442cedea",
+    "question": [
+     "¿Cuál fue el NPS de Viewo Telecom en 2025?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`NPS`) AS nps FROM ontology_demo.clientes.mv_nps WHERE `Año` = 2025"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "40d8d53bdf1a5471b827b40ee0ff6934",
+    "question": [
+     "ARPU por segmento de cliente en 2025"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT `Segmento`, MEASURE(`ARPU`) AS arpu FROM ontology_demo.finanzas.mv_ingresos WHERE `Año` = 2025 GROUP BY ALL ORDER BY arpu DESC"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "4d71ffad21ec595591ab1c80f61bc425",
+    "question": [
+     "¿Cuál fue el ARPU del 1T25?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`ARPU`) AS arpu FROM ontology_demo.finanzas.mv_ingresos WHERE `Trimestre reporting` = '1T25'"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "6135a9efbd9051c5bb34a99a5026062a",
+    "question": [
+     "¿Cuántas bajas que cuentan como churn hubo en 2024?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`Bajas voluntarias`) AS bajas FROM ontology_demo.clientes.mv_churn WHERE `Año` = 2024"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "6246923336965ed8bc6f89f3d4c9bf36",
+    "question": [
+     "¿Cuánto facturó Viewo Telecom en total, sin IVA, en 2024?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`Ingresos totales`) AS ingresos_totales FROM ontology_demo.finanzas.mv_ingresos WHERE `Año` = 2024"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "6383590e25f554a7befb45ca110b8c58",
+    "question": [
+     "Dame el ARPU del ejercicio 2025"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`ARPU`) AS arpu FROM ontology_demo.finanzas.mv_ingresos WHERE `Año` = 2025"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "6cb72bfeb1605a1489fa077c3c809497",
+    "question": [
+     "¿Cuántas bajas por impago hubo en 2025?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`Bajas por impago`) AS bajas_impago FROM ontology_demo.clientes.mv_churn WHERE `Año` = 2025"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "6e5b0e051b90562695bba433a8f5ece4",
+    "question": [
+     "¿Qué canal de encuesta tuvo el peor NPS en 2025?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT `Canal de encuesta`, MEASURE(`NPS`) AS nps FROM ontology_demo.clientes.mv_nps WHERE `Año` = 2025 GROUP BY ALL ORDER BY nps ASC LIMIT 1"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "72845c38ad4c552399d7a156fc7e684a",
+    "question": [
+     "¿Cuál fue el ARPU de Fibra en 2025?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`ARPU`) AS arpu FROM ontology_demo.finanzas.mv_ingresos WHERE `Año` = 2025 AND `Tipo de línea` = 'Fibra'"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "a67381fdc6a457f5b14270c09c1ef730",
+    "question": [
+     "¿Cuál fue el churn mensual medio del ejercicio 2024?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`Tasa de churn`) AS churn FROM ontology_demo.clientes.mv_churn WHERE `Año` = 2024"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "b9597816915f57d9870c4bb3e90c0114",
+    "question": [
+     "¿Cuál fue el ARPU de Viewo Telecom en 2024?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`ARPU`) AS arpu FROM ontology_demo.finanzas.mv_ingresos WHERE `Año` = 2024"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "c6067c341add5022936d0a3b72791b2c",
+    "question": [
+     "¿Qué aportación al Fondo Audiovisual planificó Finanzas para 2024?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`Ingresos de servicio`) * 0.009 AS aportacion_eur FROM ontology_demo.finanzas.mv_ingresos WHERE `Año` = 2024"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "caff8c3632475c9f8cf4e443a1909844",
+    "question": [
+     "¿A qué operador se portaron más líneas en 2025?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT `Operador destino`, MEASURE(`Bajas voluntarias`) AS lineas FROM ontology_demo.clientes.mv_churn WHERE `Año` = 2025 AND `Motivo de baja` = 'PORTABILIDAD_SALIENTE' AND `Operador destino` IS NOT NULL GROUP BY ALL ORDER BY lineas DESC LIMIT 1"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "e227261769ca5e4e8879dfd3454de087",
+    "question": [
+     "¿Cuánto fueron los ingresos de servicio en 2025?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`Ingresos de servicio`) AS ingresos_servicio FROM ontology_demo.finanzas.mv_ingresos WHERE `Año` = 2025"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "fb654fb948415fcfb8cba87a6be6c0e9",
+    "question": [
+     "¿Cuál fue la tasa de churn mensual media en 2025?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`Tasa de churn`) AS churn FROM ontology_demo.clientes.mv_churn WHERE `Año` = 2025"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

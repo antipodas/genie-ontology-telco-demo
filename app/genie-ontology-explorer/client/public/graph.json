@@ -1,0 +1,145 @@
+{
+ "generated_at": "2026-12-18T14:12+01:00",
+ "workspace": "https://<your-workspace-host>",
+ "catalog": "ontology_demo",
+ "root": "Genie Ontology Demo",
+ "domains": [],
+ "assets": [
+  {
+   "id": "dash:id-1",
+   "type": "dashboard",
+   "name": "Genie Ontology Demo · Cuadro de Mando de Dirección",
+   "domain": "Genie Ontology Demo",
+   "certification": "certified",
+   "description": "Cuadro de mando AI/BI publicado para Dirección: ARPU, churn, NPS, disponibilidad y aportación audiovisual.",
+   "url": "https://<your-workspace-host>/sql/dashboardsv3/id-1/published?o=<workspace-id>"
+  },
+  {
+   "id": "nb:id-2",
+   "type": "notebook",
+   "name": "01_Manual_KPIs_Financieros",
+   "title": "Genie Ontology Demo · Manual de KPIs financieros y supuestos de planificación",
+   "domain": "Genie Ontology Demo/Finanzas",
+   "certification": "certified",
+   "description": "Notebook de negocio: fuente de conocimiento APRENDIDO (Genie Ontology extrae snippets de aquí).",
+   "url": "https://<your-workspace-host>/editor/notebooks/id-2?o=<workspace-id>"
+  },
+  {
+   "id": "nb:id-3",
+   "type": "notebook",
+   "name": "02_Churn_Parque_y_NPS",
+   "title": "Genie Ontology Demo · Parque, churn y NPS (definiciones oficiales)",
+   "domain": "Genie Ontology Demo/Clientes",
+   "certification": "certified",
+   "description": "Notebook de negocio: fuente de conocimiento APRENDIDO (Genie Ontology extrae snippets de aquí).",
+   "url": "https://<your-workspace-host>/editor/notebooks/id-3?o=<workspace-id>"
+  },
+  {
+   "id": "nb:id-4",
+   "type": "notebook",
+   "name": "03_Disponibilidad_e_Incidencias",
+   "title": "Genie Ontology Demo · Disponibilidad de red e incidencias críticas",
+   "domain": "Genie Ontology Demo/Red",
+   "certification": "certified",
+   "description": "Notebook de negocio: fuente de conocimiento APRENDIDO (Genie Ontology extrae snippets de aquí).",
+   "url": "https://<your-workspace-host>/editor/notebooks/id-4?o=<workspace-id>"
+  },
+  {
+   "id": "nb:id-5",
+   "type": "notebook",
+   "name": "99_BORRADOR_churn_marketing_2023",
+   "title": "[BORRADOR · OBSOLETO] Churn \"marketing\" (versión 2023)",
+   "domain": "Genie Ontology Demo/Clientes",
+   "certification": "deprecated",
+   "description": "Notebook de negocio: fuente de conocimiento APRENDIDO (Genie Ontology extrae snippets de aquí).",
+   "url": "https://<your-workspace-host>/editor/notebooks/id-5?o=<workspace-id>"
+  },
+  {
+   "id": "q:id-6",
+   "type": "query",
+   "name": "ARPU oficial por año (Finanzas)",
+   "domain": "Genie Ontology Demo/Finanzas",
+   "certification": null,
+   "description": "ARPU oficial de Finanzas: ingresos de servicio / líneas facturadas, sin M2M/IoT ni cuentas internas TST-.",
+   "url": "https://<your-workspace-host>/sql/editor/id-6?o=<workspace-id>"
+  },
+  {
+   "id": "q:id-7",
+   "type": "query",
+   "name": "Churn voluntario mensual (Comercial)",
+   "domain": "Genie Ontology Demo/Clientes",
+   "certification": null,
+   "description": "Churn oficial = bajas voluntarias (portabilidad + baja voluntaria) / parque inicio de mes. Impago no es churn.",
+   "url": "https://<your-workspace-host>/sql/editor/id-7?o=<workspace-id>"
+  },
+  {
+   "id": "q:id-8",
+   "type": "query",
+   "name": "Aportación Fondo Audiovisual por ejercicio (tipos de planificación)",
+   "domain": "Genie Ontology Demo/Finanzas",
+   "certification": null,
+   "description": "Tipos de planificación de Finanzas: 2024 0,90%, 2025 1,20%, 2026 1,50%. La tabla de tasas solo tiene el vigente.",
+   "url": "https://<your-workspace-host>/sql/editor/id-8?o=<workspace-id>"
+  },
+  {
+   "id": "q:id-9",
+   "type": "query",
+   "name": "NPS por canal (Experiencia de cliente)",
+   "domain": "Genie Ontology Demo/Clientes",
+   "certification": null,
+   "description": "NPS = % promotores (9-10) - % detractores (0-6). No es la media.",
+   "url": "https://<your-workspace-host>/sql/editor/id-9?o=<workspace-id>"
+  },
+  {
+   "id": "q:id-10",
+   "type": "query",
+   "name": "Disponibilidad de red mensual (NOC)",
+   "domain": "Genie Ontology Demo/Red",
+   "certification": null,
+   "description": "Disponibilidad = 1 - minutos de corte total NO programado / minutos-celda. Mantenimiento programado no penaliza.",
+   "url": "https://<your-workspace-host>/sql/editor/id-10?o=<workspace-id>"
+  },
+  {
+   "id": "q:id-11",
+   "type": "query",
+   "name": "Incidencias críticas por provincia (NOC)",
+   "domain": "Genie Ontology Demo/Red",
+   "certification": null,
+   "description": "Incidencia crítica = no programada y (clientes_afectados >= 1000 o duración > 240 min).",
+   "url": "https://<your-workspace-host>/sql/editor/id-11?o=<workspace-id>"
+  },
+  {
+   "id": "genie:id-12",
+   "type": "genie_agent",
+   "name": "Genie Ontology Demo · A · Baseline (solo tablas, sin contexto)",
+   "domain": "Genie Ontology Demo",
+   "certification": null,
+   "description": "LÍNEA BASE de la demo: tablas crudas de Viewo Telecom SIN metric views, sin instrucciones, sin ejemplos ni sinónimos. Sirve para comparar con el agente curado.",
+   "benchmarks": 15,
+   "url": "https://<your-workspace-host>/genie/rooms/id-12?o=<workspace-id>"
+  },
+  {
+   "id": "genie:id-13",
+   "type": "genie_agent",
+   "name": "Genie Ontology Demo · B · Finanzas y Clientes (curado)",
+   "domain": "Genie Ontology Demo",
+   "certification": "certified",
+   "description": "Agente CURADO de Viewo Telecom para Dirección: ingresos, ARPU, tasas regulatorias, parque, churn y NPS. Usa SOLO metric views certificadas (finanzas.mv_ingresos, clientes.mv_churn, clientes.mv_nps). Ejercicio = año natural.",
+   "benchmarks": 15,
+   "url": "https://<your-workspace-host>/genie/rooms/id-13?o=<workspace-id>"
+  },
+  {
+   "id": "genie:id-14",
+   "type": "genie_agent",
+   "name": "Genie Ontology Demo · C · Red (curado)",
+   "domain": "Genie Ontology Demo/Red",
+   "certification": "certified",
+   "description": "Agente CURADO del dominio Red de Viewo Telecom: disponibilidad de red (KPI certificado) e incidencias por celda, provincia y tecnología.",
+   "benchmarks": 3,
+   "url": "https://<your-workspace-host>/genie/rooms/id-14?o=<workspace-id>"
+  }
+ ],
+ "pages": [],
+ "edges": [],
+ "owners": {}
+}

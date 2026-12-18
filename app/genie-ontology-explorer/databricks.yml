@@ -1,0 +1,21 @@
+bundle:
+  name: genie-ontology-explorer
+
+resources:
+  apps:
+    app:
+      name: "genie-ontology-explorer"
+      description: "Viewo Telecom Ontology Explorer"
+      source_code_path: ./
+
+      # Start the app automatically on deploy.
+      lifecycle:
+        started: true
+      # Uncomment to enable on behalf of user API scopes. Available scopes: sql, genie, files, model-serving
+      # user_api_scopes:
+      #   - sql
+
+targets:
+  default:
+    default: true
+    # Sin host fijo: lo decide el perfil (databricks apps deploy --profile <perfil>).

@@ -1,0 +1,759 @@
+{
+ "datasets": [
+  {
+   "name": "ds_kpis_fy",
+   "displayName": "Kpis Fy",
+   "queryLines": [
+    "SELECT\n",
+    "  (SELECT MEASURE(`ARPU`) FROM finanzas.mv_ingresos WHERE `Año` = 2025) AS arpu,\n",
+    "  (SELECT MEASURE(`Ingresos de servicio`) FROM finanzas.mv_ingresos WHERE `Año` = 2025) AS ingresos_servicio,\n",
+    "  (SELECT MEASURE(`Tasa de churn`) FROM clientes.mv_churn WHERE `Año` = 2025) AS churn,\n",
+    "  (SELECT MEASURE(`NPS`) FROM clientes.mv_nps WHERE `Año` = 2025) AS nps,\n",
+    "  (SELECT MEASURE(`Disponibilidad de red`) FROM red.mv_disponibilidad_red WHERE `Año` = 2025) AS disponibilidad\n"
+   ]
+  },
+  {
+   "name": "ds_ingresos_mes",
+   "displayName": "Ingresos Mes",
+   "queryLines": [
+    "SELECT `Mes` AS mes, `Año` AS anio,\n",
+    "  MEASURE(`ARPU`) AS arpu,\n",
+    "  MEASURE(`Ingresos de servicio`) AS ingresos_servicio,\n",
+    "  MEASURE(`Venta de terminales`) AS venta_terminales\n",
+    "FROM finanzas.mv_ingresos GROUP BY ALL ORDER BY mes\n"
+   ]
+  },
+  {
+   "name": "ds_churn_mes",
+   "displayName": "Churn Mes",
+   "queryLines": [
+    "SELECT `Mes` AS mes, `Año` AS anio,\n",
+    "  MEASURE(`Tasa de churn`) AS churn,\n",
+    "  MEASURE(`Bajas voluntarias`) AS bajas_voluntarias,\n",
+    "  MEASURE(`Bajas por impago`) AS bajas_impago\n",
+    "FROM clientes.mv_churn GROUP BY ALL ORDER BY mes\n"
+   ]
+  },
+  {
+   "name": "ds_nps_canal",
+   "displayName": "Nps Canal",
+   "queryLines": [
+    "SELECT `Canal de encuesta` AS canal, `Año` AS anio, MEASURE(`NPS`) AS nps, MEASURE(`Encuestas`) AS encuestas\n",
+    "FROM clientes.mv_nps WHERE `Año` = 2025 GROUP BY ALL ORDER BY nps DESC\n"
+   ]
+  },
+  {
+   "name": "ds_aportacion",
+   "displayName": "Aportacion",
+   "queryLines": [
+    "SELECT `Año` AS anio,\n",
+    "  MEASURE(`Ingresos de servicio`) AS ingresos_servicio,\n",
+    "  CASE `Año` WHEN 2024 THEN 0.009 WHEN 2025 THEN 0.012 ELSE 0.015 END AS tipo_planificacion_audiovisual,\n",
+    "  MEASURE(`Ingresos de servicio`) * CASE `Año` WHEN 2024 THEN 0.009 WHEN 2025 THEN 0.012 ELSE 0.015 END AS aportacion_fondo_audiovisual\n",
+    "FROM finanzas.mv_ingresos GROUP BY ALL ORDER BY anio\n"
+   ]
+  },
+  {
+   "name": "ds_red_mes",
+   "displayName": "Red Mes",
+   "queryLines": [
+    "SELECT `Mes` AS mes, `Año` AS anio, MEASURE(`Disponibilidad de red`) AS disponibilidad,\n",
+    "  MEASURE(`Minutos de corte no programado`) AS minutos_corte\n",
+    "FROM red.mv_disponibilidad_red GROUP BY ALL ORDER BY mes\n"
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "name": "direccion",
+   "displayName": "Dirección",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layoutVersion": "GRID_V1",
+   "layout": [
+    {
+     "widget": {
+      "name": "titulo",
+      "multilineTextboxSpec": {
+       "lines": [
+        "# Genie Ontology Demo · Cuadro de Mando de Dirección\n"
+       ]
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 1
+     }
+    },
+    {
+     "widget": {
+      "name": "subtitulo",
+      "multilineTextboxSpec": {
+       "lines": [
+        "KPIs **oficiales** calculados sobre las metric views certificadas de Unity Catalog. ",
+        "Ejercicio = año natural. Excluye cuentas internas (TST-) y, en ARPU y churn, las líneas M2M/IoT."
+       ]
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 1,
+      "width": 12,
+      "height": 1
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi-arpu",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_kpis_fy",
+         "fields": [
+          {
+           "name": "arpu",
+           "expression": "`arpu`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "arpu",
+         "displayName": "ARPU 2025 (€/línea/mes)",
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "EUR",
+          "decimalPlaces": {
+           "type": "exact",
+           "places": 2
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "ARPU 2025 (€/línea/mes)"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi-churn",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_kpis_fy",
+         "fields": [
+          {
+           "name": "churn",
+           "expression": "`churn`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "churn",
+         "displayName": "Churn voluntario mensual 2025",
+         "format": {
+          "type": "number-percent",
+          "decimalPlaces": {
+           "type": "exact",
+           "places": 2
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Churn voluntario mensual 2025"
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi-nps",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_kpis_fy",
+         "fields": [
+          {
+           "name": "nps",
+           "expression": "`nps`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "nps",
+         "displayName": "NPS 2025",
+         "format": {
+          "type": "number",
+          "decimalPlaces": {
+           "type": "exact",
+           "places": 1
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "NPS 2025"
+       }
+      }
+     },
+     "position": {
+      "x": 6,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi-disp",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_kpis_fy",
+         "fields": [
+          {
+           "name": "disponibilidad",
+           "expression": "`disponibilidad`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "disponibilidad",
+         "displayName": "Disponibilidad de red 2025",
+         "format": {
+          "type": "number-percent",
+          "decimalPlaces": {
+           "type": "exact",
+           "places": 3
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Disponibilidad de red 2025"
+       }
+      }
+     },
+     "position": {
+      "x": 9,
+      "y": 2,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "arpu-mes",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_ingresos_mes",
+         "fields": [
+          {
+           "name": "mes",
+           "expression": "`mes`"
+          },
+          {
+           "name": "arpu",
+           "expression": "`arpu`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "line",
+       "encodings": {
+        "x": {
+         "fieldName": "mes",
+         "displayName": "mes",
+         "scale": {
+          "type": "temporal"
+         }
+        },
+        "y": {
+         "fieldName": "arpu",
+         "displayName": "ARPU (€)",
+         "scale": {
+          "type": "quantitative"
+         },
+         "format": {
+          "type": "number-currency",
+          "currencyCode": "EUR",
+          "decimalPlaces": {
+           "type": "exact",
+           "places": 2
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "ARPU mensual oficial",
+        "showDescription": true,
+        "description": "Ingresos de servicio (sin terminales, altas ni penalizaciones) / líneas facturadas. Sin M2M/IoT ni cuentas internas."
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 5,
+      "width": 6,
+      "height": 5
+     }
+    },
+    {
+     "widget": {
+      "name": "ingresos-mes",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_ingresos_mes",
+         "fields": [
+          {
+           "name": "mes",
+           "expression": "`mes`"
+          },
+          {
+           "name": "ingresos_servicio",
+           "expression": "`ingresos_servicio`"
+          },
+          {
+           "name": "venta_terminales",
+           "expression": "`venta_terminales`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "mes",
+         "displayName": "mes",
+         "scale": {
+          "type": "temporal"
+         }
+        },
+        "y": {
+         "scale": {
+          "type": "quantitative"
+         },
+         "fields": [
+          {
+           "fieldName": "ingresos_servicio",
+           "displayName": "Ingresos de servicio"
+          },
+          {
+           "fieldName": "venta_terminales",
+           "displayName": "Venta de terminales"
+          }
+         ]
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Ingresos de servicio vs venta de terminales",
+        "showDescription": true,
+        "description": "La venta de terminales NO es ingreso de servicio y no entra en el ARPU."
+       }
+      }
+     },
+     "position": {
+      "x": 6,
+      "y": 5,
+      "width": 6,
+      "height": 5
+     }
+    },
+    {
+     "widget": {
+      "name": "churn-mes",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_churn_mes",
+         "fields": [
+          {
+           "name": "mes",
+           "expression": "`mes`"
+          },
+          {
+           "name": "churn",
+           "expression": "`churn`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "line",
+       "encodings": {
+        "x": {
+         "fieldName": "mes",
+         "displayName": "mes",
+         "scale": {
+          "type": "temporal"
+         }
+        },
+        "y": {
+         "fieldName": "churn",
+         "displayName": "Churn",
+         "scale": {
+          "type": "quantitative"
+         },
+         "format": {
+          "type": "number-percent",
+          "decimalPlaces": {
+           "type": "exact",
+           "places": 2
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Churn voluntario mensual",
+        "showDescription": true,
+        "description": "Bajas voluntarias (portabilidad saliente + baja voluntaria) / parque a inicio de mes. El impago NO es churn."
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 10,
+      "width": 6,
+      "height": 5
+     }
+    },
+    {
+     "widget": {
+      "name": "nps-canal",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_nps_canal",
+         "fields": [
+          {
+           "name": "canal",
+           "expression": "`canal`"
+          },
+          {
+           "name": "nps",
+           "expression": "`nps`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "canal",
+         "displayName": "canal",
+         "scale": {
+          "type": "categorical"
+         }
+        },
+        "y": {
+         "fieldName": "nps",
+         "displayName": "NPS",
+         "scale": {
+          "type": "quantitative"
+         },
+         "format": {
+          "type": "number",
+          "decimalPlaces": {
+           "type": "exact",
+           "places": 1
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "NPS por canal de encuesta (2025)",
+        "showDescription": true,
+        "description": "NPS = % promotores (9-10) − % detractores (0-6). No es la puntuación media."
+       }
+      }
+     },
+     "position": {
+      "x": 6,
+      "y": 10,
+      "width": 6,
+      "height": 5
+     }
+    },
+    {
+     "widget": {
+      "name": "aportacion",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_aportacion",
+         "fields": [
+          {
+           "name": "anio",
+           "expression": "`anio`"
+          },
+          {
+           "name": "ingresos_servicio",
+           "expression": "`ingresos_servicio`"
+          },
+          {
+           "name": "tipo_planificacion_audiovisual",
+           "expression": "`tipo_planificacion_audiovisual`"
+          },
+          {
+           "name": "aportacion_fondo_audiovisual",
+           "expression": "`aportacion_fondo_audiovisual`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "anio",
+          "displayName": "Ejercicio"
+         },
+         {
+          "fieldName": "ingresos_servicio",
+          "displayName": "Base: ingresos de servicio",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "EUR",
+           "decimalPlaces": {
+            "type": "exact",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "tipo_planificacion_audiovisual",
+          "displayName": "Tipo de planificación",
+          "format": {
+           "type": "number-percent",
+           "decimalPlaces": {
+            "type": "exact",
+            "places": 2
+           }
+          }
+         },
+         {
+          "fieldName": "aportacion_fondo_audiovisual",
+          "displayName": "Aportación (€)",
+          "format": {
+           "type": "number-currency",
+           "currencyCode": "EUR",
+           "decimalPlaces": {
+            "type": "exact",
+            "places": 2
+           }
+          }
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Aportación al Fondo Audiovisual por ejercicio (tipos de planificación de Finanzas)"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 15,
+      "width": 6,
+      "height": 5
+     }
+    },
+    {
+     "widget": {
+      "name": "red-mes",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "ds_red_mes",
+         "fields": [
+          {
+           "name": "mes",
+           "expression": "`mes`"
+          },
+          {
+           "name": "disponibilidad",
+           "expression": "`disponibilidad`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "line",
+       "encodings": {
+        "x": {
+         "fieldName": "mes",
+         "displayName": "mes",
+         "scale": {
+          "type": "temporal"
+         }
+        },
+        "y": {
+         "fieldName": "disponibilidad",
+         "displayName": "Disponibilidad",
+         "scale": {
+          "type": "quantitative"
+         },
+         "format": {
+          "type": "number-percent",
+          "decimalPlaces": {
+           "type": "exact",
+           "places": 3
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Disponibilidad de red mensual",
+        "showDescription": true,
+        "description": "1 − minutos de corte total NO programado / minutos-celda. El mantenimiento programado no penaliza."
+       }
+      }
+     },
+     "position": {
+      "x": 6,
+      "y": 15,
+      "width": 6,
+      "height": 5
+     }
+    },
+    {
+     "widget": {
+      "name": "glosario",
+      "multilineTextboxSpec": {
+       "lines": [
+        "## Glosario de KPIs (fuente: Finanzas, Comercial y Operaciones de Red)\n",
+        "\n",
+        "- **Ejercicio**: año natural (enero-diciembre). Trimestres en formato de resultados: 1T25, 2T25...\n",
+        "- **Tipos de planificación del Fondo Audiovisual**: 2024 = 0,90 %, 2025 = 1,20 %, 2026 = 1,50 %. La tabla ref_tasas_regulatorias solo guarda el vigente (1,50 %).\n",
+        "- **Churn oficial**: solo bajas voluntarias. IMPAGO, MIGRACION_PREPAGO_POSTPAGO y CAMBIO_TITULAR no son churn.\n",
+        "- **Fuente de facturación**: finanzas.fact_facturacion_mensual (sin IVA). La tabla legacy.facturacion_sap_bw está deprecada.\n"
+       ]
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 20,
+      "width": 12,
+      "height": 3
+     }
+    }
+   ]
+  }
+ ],
+ "uiSettings": {
+  "theme": {
+   "canvasBackgroundColor": {
+    "light": "#F7F9FC",
+    "dark": "#1F272D"
+   },
+   "widgetBackgroundColor": {
+    "light": "#FFFFFF",
+    "dark": "#11171C"
+   },
+   "fontColor": {
+    "light": "#0B2545",
+    "dark": "#E8ECF0"
+   },
+   "selectionColor": {
+    "light": "#2272B4",
+    "dark": "#8ACAFF"
+   },
+   "visualizationColors": [
+    "#0072B2",
+    "#E69F00",
+    "#009E73",
+    "#CC79A7",
+    "#56B4E9",
+    "#D55E00",
+    "#F0E442"
+   ],
+   "widgetHeaderAlignment": "LEFT"
+  }
+ }
+}

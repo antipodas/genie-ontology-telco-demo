@@ -1,0 +1,234 @@
+{
+ "version": 2,
+ "config": {
+  "sample_questions": [
+   {
+    "id": "3652b06227ed5a26bb630f5cf053916d",
+    "question": [
+     "¿Cuál fue la disponibilidad de red por comunidad autónoma en 2025?"
+    ]
+   },
+   {
+    "id": "8c7e45d2fabc5d04ac69c0930af38b42",
+    "question": [
+     "¿Cuáles son las principales causas de los cortes no programados?"
+    ]
+   },
+   {
+    "id": "baceaedbd80d5e6989e98c0332a57ca4",
+    "question": [
+     "¿Cuántas incidencias críticas hubo por provincia en 2025?"
+    ]
+   },
+   {
+    "id": "e8dd969749c95b8e95b28ce4fbe85165",
+    "question": [
+     "¿Qué clientes Gran Empresa se vieron afectados por la incidencia INC-003662?"
+    ]
+   }
+  ]
+ },
+ "data_sources": {
+  "metric_views": [
+   {
+    "identifier": "ontology_demo.red.mv_disponibilidad_red",
+    "column_configs": [
+     {
+      "column_name": "Comunidad autónoma",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "Provincia",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "Tecnología",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     }
+    ]
+   }
+  ],
+  "tables": [
+   {
+    "identifier": "ontology_demo.grafo.v_impacto_incidencias_criticas",
+    "column_configs": [
+     {
+      "column_name": "causa",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "provincia",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     }
+    ]
+   },
+   {
+    "identifier": "ontology_demo.red.dim_celda",
+    "column_configs": [
+     {
+      "column_name": "provincia",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "tecnologia",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "tipo_emplazamiento",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     }
+    ]
+   },
+   {
+    "identifier": "ontology_demo.red.fact_incidencias_red",
+    "column_configs": [
+     {
+      "column_name": "causa",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column_name": "es_mantenimiento_programado",
+      "description": [
+       "TRUE = ventana de mantenimiento pactada. No penaliza la disponibilidad ni cuenta como incidencia crítica."
+      ]
+     },
+     {
+      "column_name": "tipo_incidencia",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     }
+    ]
+   }
+  ]
+ },
+ "instructions": {
+  "join_specs": [
+   {
+    "id": "bf9e1d4a3cd85300b44321e9fd394f3d",
+    "left": {
+     "identifier": "ontology_demo.red.fact_incidencias_red",
+     "alias": "fact_incidencias_red"
+    },
+    "right": {
+     "identifier": "ontology_demo.red.dim_celda",
+     "alias": "dim_celda"
+    },
+    "sql": [
+     "`fact_incidencias_red`.`celda_id` = `dim_celda`.`celda_id`",
+     "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+    ]
+   }
+  ],
+  "sql_snippets": {
+   "filters": [
+    {
+     "id": "5466de11b8b7549bb2031ce3eabc49d5",
+     "display_name": "Incidencia crítica",
+     "sql": [
+      "NOT fact_incidencias_red.es_mantenimiento_programado AND (fact_incidencias_red.clientes_afectados >= 1000 OR fact_incidencias_red.duracion_min > 240)"
+     ],
+     "synonyms": [
+      "incidencias críticas",
+      "incidentes graves",
+      "crisis"
+     ]
+    }
+   ]
+  },
+  "sql_functions": [
+   {
+    "id": "9d296249d40058e38c237bd1f886ecd3",
+    "identifier": "ontology_demo.grafo.impacto_incidencia"
+   }
+  ],
+  "text_instructions": [
+   {
+    "id": "d1c268515b5e5f8dbb824c57b4f29c5f",
+    "content": [
+     "## IMPACTO DE NEGOCIO DE UNA INCIDENCIA (knowledge graph)\n- Para saber A QUIÉN afecta una incidencia usa la función ontology_demo.grafo.impacto_incidencia(incidencia_id): recorre Incidencia -> Celda <- Línea <- Cliente.\n- Si preguntan por un segmento (p. ej. Gran Empresa), filtra por segmento en SQL y calcula los totales (count, sum) en SQL; no los cuentes a mano en el texto.\n- 'clientes_afectados' de la incidencia es la estimación de la red; los clientes identificados por el grafo son los titulares de líneas servidas por la celda.\n- Responder en español."
+    ]
+   }
+  ],
+  "example_question_sqls": [
+   {
+    "id": "08d7c84477965263ac22faa85ea0bd3d",
+    "question": [
+     "¿Qué incidencias críticas de 2025 afectaron a más clientes Gran Empresa?"
+    ],
+    "sql": [
+     "SELECT incidencia_id, provincia, tecnologia, fecha_hora_inicio, clientes_gran_empresa, ingresos_gran_empresa_mes_eur FROM ontology_demo.grafo.v_impacto_incidencias_criticas WHERE year(fecha_hora_inicio) = 2025 ORDER BY clientes_gran_empresa DESC, ingresos_gran_empresa_mes_eur DESC LIMIT 10"
+    ],
+    "usage_guidance": [
+     "Patrón: ranking de incidencias críticas por impacto en el grafo."
+    ]
+   },
+   {
+    "id": "bb5561aaa0015dd19a2d6c41c91d2a04",
+    "question": [
+     "¿Qué clientes Gran Empresa se vieron afectados por la incidencia INC-003662 y cuántos ingresos suponen?"
+    ],
+    "sql": [
+     "SELECT cliente_id, lineas_afectadas, ingresos_servicio_mes_eur, count(*) OVER () AS total_clientes_gran_empresa, sum(ingresos_servicio_mes_eur) OVER () AS total_ingresos_gran_empresa_mes_eur FROM ontology_demo.grafo.impacto_incidencia('INC-003662') WHERE segmento = 'Gran Empresa' ORDER BY ingresos_servicio_mes_eur DESC"
+    ],
+    "usage_guidance": [
+     "Patrón: impacto de una incidencia en un segmento, con totales calculados en SQL."
+    ]
+   }
+  ]
+ },
+ "benchmarks": {
+  "questions": [
+   {
+    "id": "0548aff075d958cebde6bcede65e54ae",
+    "question": [
+     "¿Cuántas incidencias críticas hubo en 2025?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT count(*) AS criticas FROM ontology_demo.red.fact_incidencias_red WHERE year(fecha_hora_inicio) = 2025 AND NOT es_mantenimiento_programado AND (clientes_afectados >= 1000 OR duracion_min > 240)"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "33ec36e25fa95c7d80c922d82f957c44",
+    "question": [
+     "¿Qué comunidad autónoma tuvo peor disponibilidad de red en 2025?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT `Comunidad autónoma`, MEASURE(`Disponibilidad de red`) AS disponibilidad FROM ontology_demo.red.mv_disponibilidad_red WHERE `Año` = 2025 GROUP BY ALL ORDER BY disponibilidad ASC LIMIT 1"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "7a4dd08a87d25343b37d5447f41a08d1",
+    "question": [
+     "¿Cuál fue la disponibilidad de red en 2025?"
+    ],
+    "answer": [
+     {
+      "format": "SQL",
+      "content": [
+       "SELECT MEASURE(`Disponibilidad de red`) AS disponibilidad FROM ontology_demo.red.mv_disponibilidad_red WHERE `Año` = 2025"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,23 @@
+# Generated at run time (workspace-specific state and results)
+genie/space_ids.json
+genie/eval_run_*.json
+genie/eval_results_*.json
+genie/ws_*/
+dashboard/dashboard_id.txt
+dashboard/ws_*/
+evidencias/
+
+# Databricks CLI and bundle state
+.databricks/
+.databricks_ws_*/
+.databrickscfg
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# App
+node_modules/
+.env
+.DS_Store
