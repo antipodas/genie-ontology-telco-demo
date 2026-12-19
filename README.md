@@ -133,3 +133,7 @@ The explorer reads the static snapshot in `client/public`. Rebuild the snapshot 
 - `genie/space_ids.json`, the benchmark results and the workspace-specific state files are generated at run time and are ignored by git.
 
 Company names are fictional and every dataset is synthetic.
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE). Copyright 2026 Pedro Algaba.
