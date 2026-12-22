@@ -104,6 +104,10 @@ Each one is a rule you cannot see in the data:
 
 ![The optional Ontology Explorer app: a critical incident, the cell it hit and the enterprise customers behind it](img/05-explorer-instance-graph.png)
 
+## When you are done
+
+Run `./cleanup.sh <profile> --dry-run` to see what the demo left in your workspace, and `./cleanup.sh <profile>` to delete it. The only piece that costs money while nobody uses it is the optional Explorer app; the rest costs nothing until someone asks a question (then the SQL warehouse runs for a few minutes and stops by itself).
+
 ## Questions people ask
 
 **Is this a separate tool I have to keep in sync?** No. It is all in Unity Catalog, next to the data, with the same permissions.

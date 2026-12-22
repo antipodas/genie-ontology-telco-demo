@@ -85,6 +85,17 @@ When modeled and learned knowledge disagree (the deprecated Marketing notebook s
 
 The script creates the catalog `ontology_demo` if the metastore has a default storage location. If it does not, create the catalog with a `storage_root` first.
 
+### What it costs while it sits there
+
+| Object | Bills while idle? |
+|---|---|
+| Ontology Explorer app (only with `--with-app`) | **Yes**, every hour it runs. Stop it with `./cleanup.sh <profile> --stop-only`. |
+| SQL warehouse | Only while running. The demo reuses yours and never creates one; set its auto stop to 10 minutes or less. |
+| Catalog `ontology_demo` | Storage only, a few MB of synthetic data (cents per month). |
+| Genie agents, pages, domains, dashboard, queries, notebooks | No. They cost nothing until someone runs a query, and then the warehouse bills. |
+
+If you will leave it deployed, set a budget alert in the account console (Usage, Budgets) so a forgotten workspace cannot bill quietly for a month.
+
 ### Run
 
 ```bash
@@ -130,8 +141,17 @@ scripts/show_benchmarks.sh <profile>                  # Scores of agents A, A2, 
 scripts/demo_questions.sh <profile>                   # Trap questions sent to Genie One (answers saved in evidence/)
 python3 scripts/ontology_mcp_demo.py --profile <profile>   # Unity Ontology from an external agent
 python3 scripts/build_graph.py --profile <profile>    # Refresh the explorer snapshot
-./cleanup.sh <profile>                                # Delete everything the demo created (asks for confirmation)
 ```
+
+### Clean up
+
+```bash
+./cleanup.sh <profile> --dry-run     # Read only: what is still there and what bills while idle
+./cleanup.sh <profile> --stop-only   # Stop the app, keep everything else
+./cleanup.sh <profile>               # Delete everything the demo created (type DELETE to confirm, or pass --yes)
+```
+
+The teardown finds every object by its demo name (the `ontology_demo` catalog, the `ontology-explorer` app and anything named `Unity Ontology Demo`), so it works from a fresh clone or after a deploy that stopped half way. After deleting it checks again and exits with an error if anything is left. It never deletes your SQL warehouse.
 
 ## Demo walkthrough
 
