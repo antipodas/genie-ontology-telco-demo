@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """
-Instantánea del KNOWLEDGE GRAPH DE INSTANCIAS para la vista "Grafo de instancias"
-de la app "Unity Ontology Demo · Ontology Explorer".
+Snapshot of the INSTANCE KNOWLEDGE GRAPH for the "Instances" view of the
+"Viewo Telecom · Ontology Explorer" app (Unity Ontology Demo).
 
-Lee de ontology_demo.grafo (sql/05_grafo_conocimiento.sql):
-  - las incidencias CRÍTICAS de 2025 con más impacto (regla de la Ontology),
-  - y, para cada una, su vecindario en el grafo:
-      (Incidencia)-[AFECTA_A]->(Celda)-[UBICADA_EN]->(Provincia)
-      (Celda)<-[SERVIDA_POR]-(Linea)<-[TITULAR_DE]-(Cliente)
-      (Linea)-[CONTRATA]->(Tarifa)
-      otras incidencias de 2025 sobre la misma celda (recurrencia).
+Reads from ontology_demo.graph (sql/05_knowledge_graph.sql):
+  - the critical incidents of 2025 with the most impact (Ontology rule),
+  - and, for each one, its neighbourhood in the graph:
+      (Incident)-[AFFECTS]->(Cell)-[LOCATED_IN]->(Province)
+      (Cell)<-[SERVED_BY]-(Line)<-[OWNS]-(Customer)
+      (Line)-[SUBSCRIBES_TO]->(Plan)
+      other 2025 incidents on the same cell (recurrence).
 
-Uso:    python3 scripts/build_kg_snapshot.py --profile <perfil> [--n 6]
-Salida: app/genie-ontology-explorer/client/public/kg.json
+Usage:  python3 scripts/build_kg_snapshot.py --profile <profile> [--n 6]
+Output: app/ontology-explorer/client/public/kg.json
 """
 import argparse
 import datetime as dt
@@ -28,13 +28,13 @@ import time
 from databricks.sdk import WorkspaceClient
 from databricks.sdk.service.sql import StatementState
 
-OUT = "app/genie-ontology-explorer/client/public/kg.json"
+OUT = "app/ontology-explorer/client/public/kg.json"
 
-CYPHER = """MATCH (i:Incidencia {nodo_id: $id})-[:AFECTA_A]->(c:Celda)
-      <-[:SERVIDA_POR]-(l:Linea)<-[:TITULAR_DE]-(cl:Cliente)
-RETURN cl.nodo_id, cl.segmento, count(l) AS lineas"""
+CYPHER = """MATCH (i:Incident {node_id: $id})-[:AFFECTS]->(c:Cell)
+      <-[:SERVED_BY]-(l:Line)<-[:OWNS]-(cl:Customer)
+RETURN cl.node_id, cl.segment, count(l) AS lines"""
 
-SQL_TEMPLATE = "SELECT * FROM ontology_demo.grafo.impacto_incidencia('{id}')\nORDER BY ingresos_servicio_mes_eur DESC"
+SQL_TEMPLATE = "SELECT * FROM ontology_demo.graph.incident_impact('{id}')\nORDER BY monthly_service_revenue_eur DESC"
 
 
 def sql(w, wh, q):
@@ -56,112 +56,112 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--profile", required=True)
     ap.add_argument("--warehouse-id")
-    ap.add_argument("--n", type=int, default=6, help="número de incidencias críticas a incluir")
+    ap.add_argument("--n", type=int, default=6, help="number of critical incidents to include")
     a = ap.parse_args()
     w = WorkspaceClient(profile=a.profile)
     wh = a.warehouse_id or [x for x in w.warehouses.list()][0].id
     host = w.config.host.rstrip("/")
 
-    # Incidencias críticas 2025 con más clientes Gran Empresa; una por provincia para variar
+    # Critical 2025 incidents with the most enterprise customers; one per province to add variety
     top = sql(w, wh, f"""
         SELECT * FROM (
-          SELECT v.*, row_number() OVER (PARTITION BY provincia ORDER BY clientes_gran_empresa DESC, ingresos_servicio_mes_eur DESC) rp
-          FROM ontology_demo.grafo.v_impacto_incidencias_criticas v
-          WHERE year(fecha_hora_inicio) = 2025)
+          SELECT v.*, row_number() OVER (PARTITION BY province ORDER BY enterprise_customers DESC, monthly_service_revenue_eur DESC) rp
+          FROM ontology_demo.graph.v_critical_incident_impact v
+          WHERE year(start_time) = 2025)
         WHERE rp = 1
-        ORDER BY clientes_gran_empresa DESC, clientes_afectados DESC
+        ORDER BY enterprise_customers DESC, affected_customers DESC
         LIMIT {a.n}""")
 
     totals = sql(w, wh, """
-        SELECT count(*) AS incidencias, sum(clientes_gran_empresa) AS clientes_ge,
-               round(sum(ingresos_servicio_mes_eur), 2) AS ingresos
-        FROM ontology_demo.grafo.v_impacto_incidencias_criticas WHERE year(fecha_hora_inicio) = 2025""")[0]
+        SELECT count(*) AS incidents, sum(enterprise_customers) AS enterprise_customers,
+               round(sum(monthly_service_revenue_eur), 2) AS revenue
+        FROM ontology_demo.graph.v_critical_incident_impact WHERE year(start_time) = 2025""")[0]
     sizes = sql(w, wh, """
-        SELECT 'nodos' AS k, count(*) AS n FROM ontology_demo.grafo.nodos
-        UNION ALL SELECT 'aristas', count(*) FROM ontology_demo.grafo.aristas""")
+        SELECT 'nodes' AS k, count(*) AS n FROM ontology_demo.graph.nodes
+        UNION ALL SELECT 'edges', count(*) FROM ontology_demo.graph.edges""")
 
     incidents = []
     for t in top:
-        iid, cel = t["incidencia_id"], t["celda_id"]
+        iid, cel = t["incident_id"], t["cell_id"]
         nodes, edges = {}, []
 
-        def add(nid, tipo, label, props=None):
-            nodes.setdefault(nid, {"id": nid, "tipo": tipo, "label": label, "props": props or {}})
+        def add(nid, ntype, label, props=None):
+            nodes.setdefault(nid, {"id": nid, "type": ntype, "label": label, "properties": props or {}})
 
-        add(f"inc:{iid}", "Incidencia", iid, {
-            "inicio": t["fecha_hora_inicio"][:16].replace("T", " "), "duracion_min": t["duracion_min"],
-            "clientes_afectados_red": t["clientes_afectados"], "causa": t["causa"], "tipo_incidencia": t["tipo_incidencia"],
-            "critica": "sí (regla de la Ontology)"})
-        add(f"cel:{cel}", "Celda", cel, {"tecnologia": t["tecnologia"], "provincia": t["provincia"]})
-        add(f"prov:{t['provincia']}", "Provincia", t["provincia"])
-        edges += [{"s": f"inc:{iid}", "t": f"cel:{cel}", "r": "AFECTA_A"},
-                  {"s": f"cel:{cel}", "t": f"prov:{t['provincia']}", "r": "UBICADA_EN"}]
+        add(f"inc:{iid}", "Incident", iid, {
+            "start_time": t["start_time"][:16].replace("T", " "), "duration_min": t["duration_min"],
+            "affected_customers_network": t["affected_customers"], "cause": t["cause"], "incident_type": t["incident_type"],
+            "critical": "yes (Ontology rule)"})
+        add(f"cel:{cel}", "Cell", cel, {"technology": t["technology"], "province": t["province"]})
+        add(f"prov:{t['province']}", "Province", t["province"])
+        edges += [{"source": f"inc:{iid}", "target": f"cel:{cel}", "type": "AFFECTS"},
+                  {"source": f"cel:{cel}", "target": f"prov:{t['province']}", "type": "LOCATED_IN"}]
 
         rows = sql(w, wh, f"""
-            SELECT s.linea_id, l.tipo_linea, l.estado_linea, l.cliente_id, d.segmento, tar.tarifa_id, tar.nombre_tarifa,
-                   tar.cuota_mensual_eur
-            FROM ontology_demo.grafo.linea_celda_servicio s
-            JOIN ontology_demo.clientes.dim_linea l USING (linea_id)
-            JOIN ontology_demo.clientes.dim_cliente d USING (cliente_id)
-            JOIN ontology_demo.clientes.dim_tarifa tar ON tar.tarifa_id = l.tarifa_id
-            WHERE s.celda_id = '{cel}'""")
+            SELECT s.line_id, l.line_type, l.line_status, l.customer_id, d.segment, p.plan_id, p.plan_name,
+                   p.monthly_fee_eur
+            FROM ontology_demo.graph.line_cell_service s
+            JOIN ontology_demo.customers.dim_line l USING (line_id)
+            JOIN ontology_demo.customers.dim_customer d USING (customer_id)
+            JOIN ontology_demo.customers.dim_plan p ON p.plan_id = l.plan_id
+            WHERE s.cell_id = '{cel}'""")
         for r in rows:
-            lin, cli, tar = f"lin:{r['linea_id']}", f"cli:{r['cliente_id']}", f"tar:{r['tarifa_id']}"
-            add(lin, "Linea", r["linea_id"], {"tipo_linea": r["tipo_linea"], "estado": r["estado_linea"]})
-            add(cli, "Cliente", r["cliente_id"], {"segmento": r["segmento"]})
-            add(tar, "Tarifa", r["nombre_tarifa"], {"cuota_mensual_eur": r["cuota_mensual_eur"]})
-            edges += [{"s": lin, "t": f"cel:{cel}", "r": "SERVIDA_POR"},
-                      {"s": cli, "t": lin, "r": "TITULAR_DE"},
-                      {"s": lin, "t": tar, "r": "CONTRATA"}]
+            lin, cli, pla = f"lin:{r['line_id']}", f"cus:{r['customer_id']}", f"plan:{r['plan_id']}"
+            add(lin, "Line", r["line_id"], {"line_type": r["line_type"], "status": r["line_status"]})
+            add(cli, "Customer", r["customer_id"], {"segment": r["segment"]})
+            add(pla, "Plan", r["plan_name"], {"monthly_fee_eur": r["monthly_fee_eur"]})
+            edges += [{"source": lin, "target": f"cel:{cel}", "type": "SERVED_BY"},
+                      {"source": cli, "target": lin, "type": "OWNS"},
+                      {"source": lin, "target": pla, "type": "SUBSCRIBES_TO"}]
 
         others = sql(w, wh, f"""
-            SELECT incidencia_id, fecha_hora_inicio, duracion_min, clientes_afectados, causa, tipo_incidencia,
-                   (NOT es_mantenimiento_programado AND (clientes_afectados >= 1000 OR duracion_min > 240)) AS critica
-            FROM ontology_demo.red.fact_incidencias_red
-            WHERE celda_id = '{cel}' AND year(fecha_hora_inicio) = 2025 AND incidencia_id <> '{iid}'
-            ORDER BY fecha_hora_inicio LIMIT 6""")
+            SELECT incident_id, start_time, duration_min, affected_customers, cause, incident_type,
+                   (NOT is_planned_maintenance AND (affected_customers >= 1000 OR duration_min > 240)) AS is_critical
+            FROM ontology_demo.network.fact_network_incidents
+            WHERE cell_id = '{cel}' AND year(start_time) = 2025 AND incident_id <> '{iid}'
+            ORDER BY start_time LIMIT 6""")
         for o in others:
-            oid = f"inc:{o['incidencia_id']}"
-            add(oid, "Incidencia", o["incidencia_id"], {
-                "inicio": o["fecha_hora_inicio"][:16].replace("T", " "), "duracion_min": o["duracion_min"],
-                "clientes_afectados_red": o["clientes_afectados"], "causa": o["causa"], "tipo_incidencia": o["tipo_incidencia"],
-                "critica": "sí (regla de la Ontology)" if o["critica"] == "true" else "no", "secundaria": "true"})
-            edges.append({"s": oid, "t": f"cel:{cel}", "r": "AFECTA_A"})
+            oid = f"inc:{o['incident_id']}"
+            add(oid, "Incident", o["incident_id"], {
+                "start_time": o["start_time"][:16].replace("T", " "), "duration_min": o["duration_min"],
+                "affected_customers_network": o["affected_customers"], "cause": o["cause"], "incident_type": o["incident_type"],
+                "critical": "yes (Ontology rule)" if o["is_critical"] == "true" else "no", "secondary": "true"})
+            edges.append({"source": oid, "target": f"cel:{cel}", "type": "AFFECTS"})
 
-        n_rec = int(sql(w, wh, f"SELECT count(*) AS n FROM ontology_demo.red.fact_incidencias_red WHERE celda_id = '{cel}' AND year(fecha_hora_inicio) = 2025")[0]["n"])
+        n_rec = int(sql(w, wh, f"SELECT count(*) AS n FROM ontology_demo.network.fact_network_incidents WHERE cell_id = '{cel}' AND year(start_time) = 2025")[0]["n"])
         impacto = sql(w, wh, SQL_TEMPLATE.format(id=iid))
         incidents.append({
-            "id": iid, "provincia": t["provincia"], "tecnologia": t["tecnologia"], "celda": cel,
-            "inicio": t["fecha_hora_inicio"][:16].replace("T", " "), "duracion_min": int(t["duracion_min"]),
-            "clientes_afectados_red": int(t["clientes_afectados"]), "causa": t["causa"],
-            "lineas": int(t["lineas_identificadas"]), "clientes": int(t["clientes_identificados"]),
-            "gran_empresa": int(t["clientes_gran_empresa"]), "ingresos": float(t["ingresos_servicio_mes_eur"]),
-            "recurrencia_2025": n_rec,
-            "impacto": [{"cliente_id": r["cliente_id"], "segmento": r["segmento"], "lineas": int(r["lineas_afectadas"]),
-                         "ingresos": float(r["ingresos_servicio_mes_eur"])} for r in impacto],
+            "id": iid, "province": t["province"], "technology": t["technology"], "cell": cel,
+            "start": t["start_time"][:16].replace("T", " "), "duration_min": int(t["duration_min"]),
+            "affected_customers_network": int(t["affected_customers"]), "cause": t["cause"],
+            "lines": int(t["identified_lines"]), "customers": int(t["identified_customers"]),
+            "enterprise": int(t["enterprise_customers"]), "revenue": float(t["monthly_service_revenue_eur"]),
+            "recurrence_2025": n_rec,
+            "impact": [{"customer_id": r["customer_id"], "segment": r["segment"], "lines": int(r["affected_lines"]),
+                        "revenue": float(r["monthly_service_revenue_eur"])} for r in impacto],
             "sql": SQL_TEMPLATE.format(id=iid), "cypher": CYPHER.replace("$id", f"'inc:{iid}'"),
             "nodes": list(nodes.values()), "edges": edges,
         })
-        print(f"  {iid} {t['provincia']}: {len(nodes)} nodos, {len(edges)} aristas, {t['clientes_gran_empresa']} Gran Empresa")
+        print(f"  {iid} {t['province']}: {len(nodes)} nodes, {len(edges)} edges, {t['enterprise_customers']} enterprise")
 
     out = {
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "workspace": host,
-        "schema": "ontology_demo.grafo",
+        "schema": "ontology_demo.graph",
         "size": {r["k"]: int(r["n"]) for r in sizes},
-        "totals_2025": {"incidencias_criticas": int(totals["incidencias"]), "clientes_gran_empresa": int(totals["clientes_ge"] or 0),
-                        "ingresos_servicio_mes_eur": float(totals["ingresos"] or 0)},
-        "rule": {"page": "Incidencia crítica (Unity Ontology Demo)",
-                 "text": "No programada y (≥ 1.000 clientes afectados o duración > 4 h)"},
-        "links": {"schema": f"{host}/explore/data/ontology_demo/grafo",
-                  "function": f"{host}/explore/data/functions/ontology_demo/grafo/impacto_incidencia"},
+        "totals_2025": {"critical_incidents": int(totals["incidents"]), "enterprise_customers": int(totals["enterprise_customers"] or 0),
+                        "service_revenue_monthly_eur": float(totals["revenue"] or 0)},
+        "rule": {"page": "Critical incident (Unity Ontology Demo)",
+                 "text": "Not planned and (at least 1,000 affected customers or duration above 4 h)"},
+        "links": {"schema": f"{host}/explore/data/ontology_demo/graph",
+                  "function": f"{host}/explore/data/functions/ontology_demo/graph/incident_impact"},
         "incidents": incidents,
     }
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     # Never commit workspace ids or hosts: see scripts/anonymize_snapshot.py.
     out = anonymize(out, host)
     json.dump(out, open(OUT, "w"), ensure_ascii=False, indent=1)
-    print(f"OK {OUT}: {len(incidents)} incidencias")
+    print(f"OK {OUT}: {len(incidents)} incidents")
 
 
 if __name__ == "__main__":

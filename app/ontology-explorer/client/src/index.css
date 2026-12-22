@@ -1,0 +1,169 @@
+@import "@databricks/appkit-ui/styles.css";
+
+/* =====================================================================
+   Tema corporativo Viewo Telecom (azul Viewo Telecom #0066FF) para AppKit UI.
+   Solo modo claro: la marca se presenta siempre sobre fondo claro.
+   ===================================================================== */
+:root {
+  color-scheme: light;
+  --vt-blue: #0066ff;
+  --vt-blue-dark: #0052cc;
+  --vt-navy: #0b2739;
+  --vt-ink: #1a2b44;
+  --vt-slate: #5a6b82;
+  --vt-line: #e3eaf5;
+  --vt-bg: #f6f9ff;
+  --vt-blue-50: #eef4ff;
+  --vt-blue-100: #d9e7ff;
+
+  /* tokens de AppKit mapeados a la marca */
+  --radius: 0.75rem;
+  --background: #f6f9ff;
+  --foreground: #1a2b44;
+  --card: #ffffff;
+  --card-foreground: #1a2b44;
+  --popover: #ffffff;
+  --popover-foreground: #1a2b44;
+  --primary: #0066ff;
+  --primary-foreground: #ffffff;
+  --secondary: #eef4ff;
+  --secondary-foreground: #0b2739;
+  --muted: #eef4ff;
+  --muted-foreground: #5a6b82;
+  --accent: #eef4ff;
+  --accent-foreground: #0b2739;
+  --border: #e3eaf5;
+  --input: #e3eaf5;
+  --ring: #0066ff;
+  --success: #12a37f;
+  --destructive: #e5484d;
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01", "ss03";
+  -webkit-font-smoothing: antialiased;
+  background: var(--vt-bg);
+}
+
+/* lienzo con trama de puntos (como el Ontology Manager) */
+.vt-dots {
+  background-color: #f8faff;
+  background-image: radial-gradient(rgba(11, 39, 57, 0.11) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* SVG typography */
+.vt-root-label {
+  font: 700 26px var(--font-sans);
+  letter-spacing: -0.03em;
+  fill: var(--vt-blue);
+}
+.vt-node-title {
+  font: 650 17px var(--font-sans);
+  letter-spacing: -0.01em;
+  fill: var(--vt-navy);
+}
+.vt-sub-label {
+  font: 500 12px var(--font-sans);
+  fill: var(--vt-slate);
+}
+.vt-node-label {
+  font: 600 11.5px var(--font-sans);
+  fill: var(--vt-ink);
+}
+.vt-label-halo {
+  stroke: #f8faff;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.vt-node-type {
+  font: 600 9px var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: var(--vt-slate);
+  opacity: 0.85;
+}
+.vt-halo-label {
+  font: 700 12px var(--font-sans);
+  letter-spacing: 0.16em;
+}
+.vt-code {
+  font: 500 11.5px ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: var(--vt-blue-50);
+  color: var(--vt-blue-dark);
+  border-radius: 6px;
+  padding: 1px 5px;
+}
+
+/* animaciones */
+.vt-node {
+  transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 250ms ease;
+  animation: vt-fade 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.vt-node:hover circle:first-of-type {
+  filter: brightness(1.02);
+}
+.vt-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vt-pop 620ms cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+}
+.vt-draw {
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 1200;
+  animation: vt-draw 1100ms ease-out 150ms forwards;
+}
+.vt-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vt-spin 60s linear infinite;
+}
+.vt-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vt-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes vt-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes vt-pop {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes vt-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes vt-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes vt-pulse {
+  0%, 100% { transform: scale(0.92); opacity: 0.55; }
+  50% { transform: scale(1.12); opacity: 0.18; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vt-node, .vt-pop, .vt-draw, .vt-spin, .vt-pulse { animation: none !important; transition: none !important; }
+  .vt-draw { stroke-dashoffset: 0; }
+}
+
+/* Instance graph: the highlighted path "flows" from the incident to the customer */
+.vt-flow {
+  stroke-dasharray: 6 5;
+  animation: vt-flow 1.1s linear infinite;
+}
+@keyframes vt-flow {
+  to { stroke-dashoffset: -22; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vt-flow { animation: none !important; }
+}

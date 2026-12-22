@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Ejecuta uno o varios ficheros .sql contra un SQL Warehouse de Databricks.
+Runs one or more .sql files against a Databricks SQL Warehouse.
 
-Uso:
-    python3 scripts/run_sql.py --profile <perfil> sql/01_esquemas.sql sql/02_datos.sql
+Usage:
+    python3 scripts/run_sql.py --profile <profile> sql/01_schemas.sql sql/02_synthetic_data.sql
 
-- Separa sentencias por ';' al final de línea (no uses ';' dentro de strings).
-- Usa el warehouse indicado con --warehouse-id o el primero disponible (serverless preferido).
+- Splits statements on ';' at the end of a line (do not use ';' inside strings).
+- Uses the warehouse given with --warehouse-id, or the first available one (serverless preferred).
 """
 import argparse
 import re
@@ -20,13 +20,13 @@ from databricks.sdk.service.sql import StatementState
 def pick_warehouse(w: WorkspaceClient) -> str:
     whs = list(w.warehouses.list())
     if not whs:
-        sys.exit("No hay SQL warehouses en el workspace")
+        sys.exit("No SQL warehouses in the workspace")
     whs.sort(key=lambda x: (not bool(x.enable_serverless_compute), x.name))
     return whs[0].id
 
 
 def split_statements(sql_text: str):
-    # quita comentarios de línea completa y separa por ';' a final de línea
+    # removes full-line comments and splits on ';' at the end of a line
     lines = [l for l in sql_text.splitlines() if not l.strip().startswith("--")]
     text = "\n".join(lines)
     parts = re.split(r";\s*\n", text + "\n")

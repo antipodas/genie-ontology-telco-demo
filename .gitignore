@@ -5,7 +5,7 @@ genie/eval_results_*.json
 genie/ws_*/
 dashboard/dashboard_id.txt
 dashboard/ws_*/
-evidencias/
+evidence/
 
 # Databricks CLI and bundle state
 .databricks/

@@ -1,113 +1,113 @@
 -- =====================================================================
--- 04 · CONOCIMIENTO MODELADO: Metric Views (KPIs certificados)
--- Una metric view = definición ÚNICA y gobernada de un KPI en Unity Catalog.
--- Unity Ontology las trata como fuente de verdad (más autoridad que lo aprendido).
+-- 04 · MODELED KNOWLEDGE: Metric Views (certified KPIs)
+-- A metric view = the SINGLE, governed definition of a KPI in Unity Catalog.
+-- Unity Ontology treats them as the source of truth (more authority than what is learned).
 -- =====================================================================
 
--- Tabla gold auxiliar: minutos disponibles y minutos de corte por día/provincia/tecnología
-CREATE OR REPLACE TABLE ontology_demo.red.agg_disponibilidad_diaria
-COMMENT 'Gold: minutos disponibles y minutos de corte por día, provincia y tecnología. Base del KPI Disponibilidad de red.'
+-- Auxiliary gold table: available minutes and outage minutes by day/province/technology
+CREATE OR REPLACE TABLE ontology_demo.network.agg_daily_availability
+COMMENT 'Gold: available minutes and outage minutes by day, province and technology. Base of the Network availability KPI.'
 AS
-WITH celdas AS (
-  SELECT provincia, comunidad_autonoma, tecnologia, count(*) AS n_celdas FROM ontology_demo.red.dim_celda GROUP BY ALL
+WITH cells AS (
+  SELECT province, region, technology, count(*) AS cell_count FROM ontology_demo.network.dim_cell GROUP BY ALL
 ),
-dias AS (SELECT explode(sequence(DATE'2024-01-01', DATE'2026-10-31', INTERVAL 1 DAY)) AS fecha),
-cortes AS (
-  SELECT to_date(i.fecha_hora_inicio) AS fecha, c.provincia, c.tecnologia,
-         sum(CASE WHEN i.tipo_incidencia = 'CORTE_TOTAL' AND NOT i.es_mantenimiento_programado THEN i.duracion_min ELSE 0 END) AS minutos_corte_no_programado,
-         sum(CASE WHEN i.tipo_incidencia = 'CORTE_TOTAL' AND i.es_mantenimiento_programado THEN i.duracion_min ELSE 0 END) AS minutos_corte_programado
-  FROM ontology_demo.red.fact_incidencias_red i JOIN ontology_demo.red.dim_celda c USING (celda_id)
+days AS (SELECT explode(sequence(DATE'2024-01-01', DATE'2026-10-31', INTERVAL 1 DAY)) AS date),
+outages AS (
+  SELECT to_date(i.start_time) AS date, c.province, c.technology,
+         sum(CASE WHEN i.incident_type = 'FULL_OUTAGE' AND NOT i.is_planned_maintenance THEN i.duration_min ELSE 0 END) AS unplanned_outage_minutes,
+         sum(CASE WHEN i.incident_type = 'FULL_OUTAGE' AND i.is_planned_maintenance THEN i.duration_min ELSE 0 END) AS planned_outage_minutes
+  FROM ontology_demo.network.fact_network_incidents i JOIN ontology_demo.network.dim_cell c USING (cell_id)
   GROUP BY ALL
 )
-SELECT d.fecha, ce.provincia, ce.comunidad_autonoma, ce.tecnologia, ce.n_celdas,
-       ce.n_celdas * 1440 AS minutos_disponibles,
-       coalesce(co.minutos_corte_no_programado, 0) AS minutos_corte_no_programado,
-       coalesce(co.minutos_corte_programado, 0) AS minutos_corte_programado
-FROM dias d CROSS JOIN celdas ce
-LEFT JOIN cortes co ON co.fecha = d.fecha AND co.provincia = ce.provincia AND co.tecnologia = ce.tecnologia;
+SELECT d.date, ce.province, ce.region, ce.technology, ce.cell_count,
+       ce.cell_count * 1440 AS available_minutes,
+       coalesce(co.unplanned_outage_minutes, 0) AS unplanned_outage_minutes,
+       coalesce(co.planned_outage_minutes, 0) AS planned_outage_minutes
+FROM days d CROSS JOIN cells ce
+LEFT JOIN outages co ON co.date = d.date AND co.province = ce.province AND co.technology = ce.technology;
 
 -- ---------------------------------------------------------------------
--- Ingresos y ARPU (Dirección Financiera)
+-- Revenue and ARPU (Finance Directorate)
 -- ---------------------------------------------------------------------
-CREATE OR REPLACE VIEW ontology_demo.finanzas.mv_ingresos
+CREATE OR REPLACE VIEW ontology_demo.finance.mv_revenue
 WITH METRICS
 LANGUAGE YAML
 AS $$
 version: 1.1
-comment: "KPIs OFICIALES de ingresos y ARPU de Viewo Telecom (Dirección Financiera). Importes sin IVA. Excluye siempre las cuentas internas/de prueba (segmento Interno, cliente_id TST-). Ejercicio = año natural."
-source: ontology_demo.finanzas.fact_facturacion_mensual
+comment: "OFFICIAL revenue and ARPU KPIs of Viewo Telecom (Finance Directorate). Amounts excluding VAT. Always excludes internal/test accounts (segment Internal, customer_id TST-). Fiscal year = calendar year."
+source: ontology_demo.finance.fact_monthly_billing
 joins:
-  - name: dim_cli
-    source: ontology_demo.clientes.dim_cliente
-    'on': source.cliente_id = dim_cli.cliente_id
+  - name: dim_cust
+    source: ontology_demo.customers.dim_customer
+    'on': source.customer_id = dim_cust.customer_id
   - name: dim_cal
-    source: ontology_demo.finanzas.dim_calendario
-    'on': source.mes = dim_cal.fecha
-filter: dim_cli.segmento <> 'Interno'
+    source: ontology_demo.finance.dim_calendar
+    'on': source.month = dim_cal.date
+filter: dim_cust.segment <> 'Internal'
 dimensions:
-  - name: Mes
-    expr: source.mes
-    comment: "Mes de facturación (primer día del mes)."
-    synonyms: ["mes de facturación", "periodo"]
-  - name: Año
-    expr: dim_cal.anio
-    comment: "Ejercicio de Viewo Telecom = año natural (enero-diciembre)."
-    synonyms: ["ejercicio", "ejercicio fiscal", "año fiscal", "FY", "año natural"]
-  - name: Trimestre
-    expr: dim_cal.trimestre
-    comment: "T1 = enero-marzo, T2 = abril-junio, T3 = julio-septiembre, T4 = octubre-diciembre."
-    synonyms: ["quarter", "Q", "trimestre natural"]
-  - name: Trimestre reporting
-    expr: dim_cal.trimestre_reporting
-    comment: "Formato de presentación de resultados de Viewo Telecom: 1T25 = enero-marzo 2025, 2T25 = abril-junio 2025."
-    synonyms: ["1T25", "2T25", "3T25", "4T25", "periodo trimestral"]
-  - name: Segmento
-    expr: dim_cli.segmento
-    synonyms: ["segmento de cliente", "tipo de cliente"]
-  - name: Tipo de línea
-    expr: source.tipo_linea
-    synonyms: ["producto", "servicio", "tecnología de acceso"]
-  - name: Concepto
-    expr: source.concepto
-    synonyms: ["concepto de factura"]
-  - name: Provincia
-    expr: dim_cli.provincia
-  - name: Comunidad autónoma
-    expr: dim_cli.comunidad_autonoma
-    synonyms: ["CCAA", "región"]
+  - name: Month
+    expr: source.month
+    comment: "Billing month (first day of the month)."
+    synonyms: ["billing month", "period"]
+  - name: Year
+    expr: dim_cal.year
+    comment: "Viewo Telecom fiscal year = calendar year (January-December)."
+    synonyms: ["fiscal year", "FY", "calendar year", "financial year"]
+  - name: Quarter
+    expr: dim_cal.quarter
+    comment: "Q1 = January-March, Q2 = April-June, Q3 = July-September, Q4 = October-December."
+    synonyms: ["quarter", "Q", "calendar quarter"]
+  - name: Reporting quarter
+    expr: dim_cal.reporting_quarter
+    comment: "Viewo Telecom results-reporting format: 1Q25 = January-March 2025, 2Q25 = April-June 2025."
+    synonyms: ["1Q25", "2Q25", "3Q25", "4Q25", "quarterly period"]
+  - name: Segment
+    expr: dim_cust.segment
+    synonyms: ["customer segment", "customer type"]
+  - name: Line type
+    expr: source.line_type
+    synonyms: ["product", "service", "access technology"]
+  - name: Charge type
+    expr: source.charge_type
+    synonyms: ["invoice charge", "charge"]
+  - name: Province
+    expr: dim_cust.province
+  - name: Region
+    expr: dim_cust.region
+    synonyms: ["autonomous community", "CCAA", "region"]
 measures:
-  - name: Ingresos totales
-    expr: SUM(source.importe_eur)
-    comment: "Todo lo facturado sin IVA (incluye venta de terminales, cuotas de alta y penalizaciones)."
-    synonyms: ["facturación total", "revenue total", "ventas totales"]
+  - name: Total revenue
+    expr: SUM(source.amount_eur)
+    comment: "Everything billed excluding VAT (includes device sales, activation fees and early termination fees)."
+    synonyms: ["total billing", "gross billed revenue", "total sales"]
     format:
       type: currency
       currency_code: EUR
       decimal_places: {type: exact, places: 2}
-  - name: Ingresos de servicio
-    expr: SUM(source.importe_eur) FILTER (WHERE source.concepto IN ('CUOTA_SERVICIO', 'CONSUMO_ADICIONAL', 'ROAMING'))
-    comment: "Ingresos recurrentes de servicio: CUOTA_SERVICIO + CONSUMO_ADICIONAL + ROAMING. Excluye VENTA_TERMINAL, CUOTA_ALTA y PENALIZACION_PERMANENCIA. Es la base de las tasas regulatorias."
-    synonyms: ["service revenue", "ingresos recurrentes", "ingresos de servicios"]
+  - name: Service revenue
+    expr: SUM(source.amount_eur) FILTER (WHERE source.charge_type IN ('SERVICE_FEE', 'ADDITIONAL_USAGE', 'ROAMING'))
+    comment: "Recurring service revenue: SERVICE_FEE + ADDITIONAL_USAGE + ROAMING. Excludes DEVICE_SALE, ACTIVATION_FEE and EARLY_TERMINATION_FEE. It is the base of the regulatory levies."
+    synonyms: ["service revenue", "recurring revenue", "service income"]
     format:
       type: currency
       currency_code: EUR
       decimal_places: {type: exact, places: 2}
-  - name: Venta de terminales
-    expr: SUM(source.importe_eur) FILTER (WHERE source.concepto = 'VENTA_TERMINAL')
-    synonyms: ["ingresos por equipos", "venta de móviles", "handset revenue"]
+  - name: Device sales
+    expr: SUM(source.amount_eur) FILTER (WHERE source.charge_type = 'DEVICE_SALE')
+    synonyms: ["device revenue", "handset sales", "handset revenue"]
     format:
       type: currency
       currency_code: EUR
-  - name: Ingresos de servicio ARPU
-    expr: SUM(source.importe_eur) FILTER (WHERE source.concepto IN ('CUOTA_SERVICIO', 'CONSUMO_ADICIONAL', 'ROAMING') AND source.tipo_linea <> 'M2M/IoT')
-    comment: "Numerador del ARPU: ingresos de servicio sin líneas M2M/IoT."
-  - name: Líneas-mes ARPU
-    expr: COUNT(DISTINCT source.linea_id || '|' || CAST(source.mes AS STRING)) FILTER (WHERE source.tipo_linea <> 'M2M/IoT')
-    comment: "Denominador del ARPU: líneas facturadas por mes (sin M2M/IoT)."
+  - name: ARPU service revenue
+    expr: SUM(source.amount_eur) FILTER (WHERE source.charge_type IN ('SERVICE_FEE', 'ADDITIONAL_USAGE', 'ROAMING') AND source.line_type <> 'M2M/IoT')
+    comment: "ARPU numerator: service revenue excluding M2M/IoT lines."
+  - name: ARPU line-months
+    expr: COUNT(DISTINCT source.line_id || '|' || CAST(source.month AS STRING)) FILTER (WHERE source.line_type <> 'M2M/IoT')
+    comment: "ARPU denominator: lines billed per month (excluding M2M/IoT)."
   - name: ARPU
-    expr: MEASURE(`Ingresos de servicio ARPU`) / MEASURE(`Líneas-mes ARPU`)
-    comment: "ARPU OFICIAL (Average Revenue Per User) en euros/línea/mes = ingresos de servicio (sin terminales, altas ni penalizaciones) / líneas facturadas por mes. Excluye M2M/IoT y cuentas internas. Para un año o trimestre es la media ponderada mensual."
-    synonyms: ["ingreso medio por línea", "average revenue per user", "ARPU mensual", "ARPL"]
+    expr: MEASURE(`ARPU service revenue`) / MEASURE(`ARPU line-months`)
+    comment: "OFFICIAL ARPU (Average Revenue Per User) in euros/line/month = service revenue (excluding devices, activations and penalties) / lines billed per month. Excludes M2M/IoT and internal accounts. For a year or quarter it is the monthly weighted average."
+    synonyms: ["average revenue per line", "average revenue per user", "monthly ARPU", "ARPL"]
     format:
       type: currency
       currency_code: EUR
@@ -115,180 +115,180 @@ measures:
 $$;
 
 -- ---------------------------------------------------------------------
--- Parque y churn (Dirección Comercial)
+-- Base and churn (Commercial Directorate)
 -- ---------------------------------------------------------------------
-CREATE OR REPLACE VIEW ontology_demo.clientes.mv_churn
+CREATE OR REPLACE VIEW ontology_demo.customers.mv_churn
 WITH METRICS
 LANGUAGE YAML
 AS $$
 version: 1.1
-comment: "KPIs OFICIALES de parque, altas, bajas y churn de Viewo Telecom (Dirección Comercial). Perímetro: excluye líneas M2M/IoT y cuentas internas (segmento Interno)."
-source: ontology_demo.clientes.fact_parque_mensual
+comment: "OFFICIAL KPIs for base, gross adds, disconnections and churn of Viewo Telecom (Commercial Directorate). Scope: excludes M2M/IoT lines and internal accounts (segment Internal)."
+source: ontology_demo.customers.fact_monthly_base
 joins:
   - name: dim_cal
-    source: ontology_demo.finanzas.dim_calendario
-    'on': source.mes = dim_cal.fecha
-filter: source.segmento <> 'Interno' AND source.tipo_linea <> 'M2M/IoT'
+    source: ontology_demo.finance.dim_calendar
+    'on': source.month = dim_cal.date
+filter: source.segment <> 'Internal' AND source.line_type <> 'M2M/IoT'
 dimensions:
-  - name: Mes
-    expr: source.mes
-  - name: Año
-    expr: dim_cal.anio
-    comment: "Ejercicio de Viewo Telecom = año natural (enero-diciembre)."
-    synonyms: ["ejercicio", "ejercicio fiscal", "año fiscal", "FY", "año natural"]
-  - name: Trimestre
-    expr: dim_cal.trimestre
-    comment: "T1 = enero-marzo, T2 = abril-junio, T3 = julio-septiembre, T4 = octubre-diciembre."
-    synonyms: ["quarter", "Q", "trimestre natural"]
-  - name: Trimestre reporting
-    expr: dim_cal.trimestre_reporting
-    comment: "Formato de presentación de resultados de Viewo Telecom: 1T25 = enero-marzo 2025, 2T25 = abril-junio 2025."
-    synonyms: ["1T25", "2T25", "3T25", "4T25", "periodo trimestral"]
-  - name: Segmento
-    expr: source.segmento
-  - name: Tipo de línea
-    expr: source.tipo_linea
-    synonyms: ["producto", "servicio"]
-  - name: Motivo de baja
-    expr: source.motivo_baja
-  - name: Operador destino
-    expr: source.operador_destino
-    synonyms: ["competidor", "operador receptor"]
+  - name: Month
+    expr: source.month
+  - name: Year
+    expr: dim_cal.year
+    comment: "Viewo Telecom fiscal year = calendar year (January-December)."
+    synonyms: ["fiscal year", "FY", "calendar year", "financial year"]
+  - name: Quarter
+    expr: dim_cal.quarter
+    comment: "Q1 = January-March, Q2 = April-June, Q3 = July-September, Q4 = October-December."
+    synonyms: ["quarter", "Q", "calendar quarter"]
+  - name: Reporting quarter
+    expr: dim_cal.reporting_quarter
+    comment: "Viewo Telecom results-reporting format: 1Q25 = January-March 2025, 2Q25 = April-June 2025."
+    synonyms: ["1Q25", "2Q25", "3Q25", "4Q25", "quarterly period"]
+  - name: Segment
+    expr: source.segment
+  - name: Line type
+    expr: source.line_type
+    synonyms: ["product", "service"]
+  - name: Disconnection reason
+    expr: source.disconnection_reason
+  - name: Destination operator
+    expr: source.destination_operator
+    synonyms: ["competitor", "receiving operator"]
 measures:
-  - name: Parque inicio de mes
-    expr: COUNT(1) FILTER (WHERE source.activa_inicio_mes)
-    comment: "Líneas activas el día 1 del mes. Para un periodo de varios meses es la suma de los parques iniciales de cada mes."
-    synonyms: ["parque", "base de clientes", "líneas activas"]
-  - name: Altas
-    expr: COUNT(1) FILTER (WHERE source.es_alta_mes)
-    synonyms: ["activaciones", "captación", "gross adds"]
-  - name: Bajas voluntarias
-    expr: COUNT(1) FILTER (WHERE source.es_baja_mes AND source.motivo_baja IN ('PORTABILIDAD_SALIENTE', 'BAJA_VOLUNTARIA'))
-    comment: "Bajas que cuentan como churn: PORTABILIDAD_SALIENTE + BAJA_VOLUNTARIA."
-  - name: Bajas por impago
-    expr: COUNT(1) FILTER (WHERE source.es_baja_mes AND source.motivo_baja = 'IMPAGO')
-    comment: "Churn involuntario. Se reporta aparte y NO forma parte de la tasa de churn oficial."
-    synonyms: ["churn involuntario"]
-  - name: Bajas totales
-    expr: COUNT(1) FILTER (WHERE source.es_baja_mes)
-    comment: "Todas las bajas, incluidas impago, migraciones prepago a postpago y cambios de titular. NO es churn."
-  - name: Tasa de churn
-    expr: MEASURE(`Bajas voluntarias`) / MEASURE(`Parque inicio de mes`)
-    comment: "CHURN OFICIAL mensual = bajas voluntarias (portabilidad saliente + baja voluntaria) / parque a inicio de mes. Excluye IMPAGO, MIGRACION_PREPAGO_POSTPAGO y CAMBIO_TITULAR. Para un periodo de varios meses es el churn mensual medio ponderado."
-    synonyms: ["churn", "tasa de fuga", "tasa de abandono", "churn rate", "churn mensual"]
+  - name: Opening base
+    expr: COUNT(1) FILTER (WHERE source.active_at_month_start)
+    comment: "Lines active on the 1st of the month. For a multi-month period it is the sum of the opening bases of each month."
+    synonyms: ["base", "customer base", "active lines"]
+  - name: Gross adds
+    expr: COUNT(1) FILTER (WHERE source.is_gross_add)
+    synonyms: ["activations", "acquisitions", "gross adds"]
+  - name: Voluntary disconnections
+    expr: COUNT(1) FILTER (WHERE source.is_disconnection AND source.disconnection_reason IN ('PORT_OUT', 'VOLUNTARY_CANCELLATION'))
+    comment: "Disconnections that count as churn: PORT_OUT + VOLUNTARY_CANCELLATION."
+  - name: Non-payment disconnections
+    expr: COUNT(1) FILTER (WHERE source.is_disconnection AND source.disconnection_reason = 'NON_PAYMENT')
+    comment: "Involuntary churn. Reported separately and NOT part of the official churn rate."
+    synonyms: ["involuntary churn"]
+  - name: Total disconnections
+    expr: COUNT(1) FILTER (WHERE source.is_disconnection)
+    comment: "All disconnections, including non-payment, prepaid-to-postpaid migrations and owner changes. NOT churn."
+  - name: Churn rate
+    expr: MEASURE(`Voluntary disconnections`) / MEASURE(`Opening base`)
+    comment: "OFFICIAL monthly churn = voluntary disconnections (outbound portability + voluntary cancellation) / opening base. Excludes NON_PAYMENT, PREPAID_TO_POSTPAID and OWNER_CHANGE. For a multi-month period it is the weighted average monthly churn."
+    synonyms: ["churn", "attrition rate", "churn rate", "monthly churn", "customer attrition"]
     format:
       type: percentage
       decimal_places: {type: exact, places: 2}
 $$;
 
 -- ---------------------------------------------------------------------
--- NPS (Experiencia de cliente)
+-- NPS (Customer experience)
 -- ---------------------------------------------------------------------
-CREATE OR REPLACE VIEW ontology_demo.clientes.mv_nps
+CREATE OR REPLACE VIEW ontology_demo.customers.mv_nps
 WITH METRICS
 LANGUAGE YAML
 AS $$
 version: 1.1
-comment: "NPS OFICIAL de Viewo Telecom a partir de las encuestas de recomendación (0-10). Excluye cuentas internas."
-source: ontology_demo.clientes.fact_encuestas_nps
+comment: "OFFICIAL Viewo Telecom NPS based on the recommendation surveys (0-10). Excludes internal accounts."
+source: ontology_demo.customers.fact_nps_surveys
 joins:
-  - name: dim_cli
-    source: ontology_demo.clientes.dim_cliente
-    'on': source.cliente_id = dim_cli.cliente_id
+  - name: dim_cust
+    source: ontology_demo.customers.dim_customer
+    'on': source.customer_id = dim_cust.customer_id
   - name: dim_cal
-    source: ontology_demo.finanzas.dim_calendario
-    'on': source.fecha_encuesta = dim_cal.fecha
-filter: dim_cli.segmento <> 'Interno'
+    source: ontology_demo.finance.dim_calendar
+    'on': source.survey_date = dim_cal.date
+filter: dim_cust.segment <> 'Internal'
 dimensions:
-  - name: Fecha encuesta
-    expr: source.fecha_encuesta
-  - name: Mes
-    expr: dim_cal.mes
-  - name: Año
-    expr: dim_cal.anio
-    comment: "Ejercicio de Viewo Telecom = año natural (enero-diciembre)."
-    synonyms: ["ejercicio", "ejercicio fiscal", "año fiscal", "FY", "año natural"]
-  - name: Trimestre
-    expr: dim_cal.trimestre
-    comment: "T1 = enero-marzo, T2 = abril-junio, T3 = julio-septiembre, T4 = octubre-diciembre."
-    synonyms: ["quarter", "Q", "trimestre natural"]
-  - name: Trimestre reporting
-    expr: dim_cal.trimestre_reporting
-    comment: "Formato de presentación de resultados de Viewo Telecom: 1T25 = enero-marzo 2025, 2T25 = abril-junio 2025."
-    synonyms: ["1T25", "2T25", "3T25", "4T25", "periodo trimestral"]
-  - name: Canal de encuesta
-    expr: source.canal_encuesta
-    synonyms: ["canal", "punto de contacto"]
-  - name: Segmento
-    expr: dim_cli.segmento
+  - name: Survey date
+    expr: source.survey_date
+  - name: Month
+    expr: dim_cal.month
+  - name: Year
+    expr: dim_cal.year
+    comment: "Viewo Telecom fiscal year = calendar year (January-December)."
+    synonyms: ["fiscal year", "FY", "calendar year", "financial year"]
+  - name: Quarter
+    expr: dim_cal.quarter
+    comment: "Q1 = January-March, Q2 = April-June, Q3 = July-September, Q4 = October-December."
+    synonyms: ["quarter", "Q", "calendar quarter"]
+  - name: Reporting quarter
+    expr: dim_cal.reporting_quarter
+    comment: "Viewo Telecom results-reporting format: 1Q25 = January-March 2025, 2Q25 = April-June 2025."
+    synonyms: ["1Q25", "2Q25", "3Q25", "4Q25", "quarterly period"]
+  - name: Survey channel
+    expr: source.survey_channel
+    synonyms: ["channel", "touchpoint"]
+  - name: Segment
+    expr: dim_cust.segment
 measures:
-  - name: Encuestas
+  - name: Surveys
     expr: COUNT(1)
-    synonyms: ["respuestas", "número de encuestas"]
-  - name: Promotores
-    expr: COUNT(1) FILTER (WHERE source.puntuacion >= 9)
-  - name: Detractores
-    expr: COUNT(1) FILTER (WHERE source.puntuacion <= 6)
+    synonyms: ["responses", "number of surveys"]
+  - name: Promoters
+    expr: COUNT(1) FILTER (WHERE source.score >= 9)
+  - name: Detractors
+    expr: COUNT(1) FILTER (WHERE source.score <= 6)
   - name: NPS
-    expr: (MEASURE(`Promotores`) - MEASURE(`Detractores`)) * 100.0 / MEASURE(`Encuestas`)
-    comment: "Net Promoter Score = % promotores (9-10) - % detractores (0-6). Escala de -100 a +100. NO es la media de la puntuación."
-    synonyms: ["net promoter score", "índice de recomendación"]
+    expr: (MEASURE(`Promoters`) - MEASURE(`Detractors`)) * 100.0 / MEASURE(`Surveys`)
+    comment: "Net Promoter Score = % promoters (9-10) - % detractors (0-6). Scale from -100 to +100. It is NOT the average score."
+    synonyms: ["net promoter score", "recommendation index"]
     format:
       type: number
       decimal_places: {type: exact, places: 1}
-  - name: Puntuación media
-    expr: AVG(source.puntuacion)
-    comment: "Media simple 0-10. Solo informativa: NO usar como NPS."
+  - name: Average score
+    expr: AVG(source.score)
+    comment: "Simple average 0-10. Informational only: do NOT use it as NPS."
 $$;
 
 -- ---------------------------------------------------------------------
--- Disponibilidad de red (Operaciones de Red)
+-- Network availability (Network Operations)
 -- ---------------------------------------------------------------------
-CREATE OR REPLACE VIEW ontology_demo.red.mv_disponibilidad_red
+CREATE OR REPLACE VIEW ontology_demo.network.mv_network_availability
 WITH METRICS
 LANGUAGE YAML
 AS $$
 version: 1.1
-comment: "KPI OFICIAL de disponibilidad de red de Viewo Telecom (Operaciones de Red). Solo cuentan como indisponibilidad los cortes totales NO programados."
-source: ontology_demo.red.agg_disponibilidad_diaria
+comment: "OFFICIAL network availability KPI of Viewo Telecom (Network Operations). Only non-planned full outages count as unavailability."
+source: ontology_demo.network.agg_daily_availability
 joins:
   - name: dim_cal
-    source: ontology_demo.finanzas.dim_calendario
-    'on': source.fecha = dim_cal.fecha
+    source: ontology_demo.finance.dim_calendar
+    'on': source.date = dim_cal.date
 dimensions:
-  - name: Fecha
-    expr: source.fecha
-  - name: Mes
-    expr: dim_cal.mes
-  - name: Año
-    expr: dim_cal.anio
-    comment: "Ejercicio de Viewo Telecom = año natural (enero-diciembre)."
-    synonyms: ["ejercicio", "ejercicio fiscal", "año fiscal", "FY", "año natural"]
-  - name: Trimestre
-    expr: dim_cal.trimestre
-    comment: "T1 = enero-marzo, T2 = abril-junio, T3 = julio-septiembre, T4 = octubre-diciembre."
-    synonyms: ["quarter", "Q", "trimestre natural"]
-  - name: Trimestre reporting
-    expr: dim_cal.trimestre_reporting
-    comment: "Formato de presentación de resultados de Viewo Telecom: 1T25 = enero-marzo 2025, 2T25 = abril-junio 2025."
-    synonyms: ["1T25", "2T25", "3T25", "4T25", "periodo trimestral"]
-  - name: Provincia
-    expr: source.provincia
-  - name: Comunidad autónoma
-    expr: source.comunidad_autonoma
-    synonyms: ["CCAA", "región"]
-  - name: Tecnología
-    expr: source.tecnologia
-    synonyms: ["4G", "5G", "generación de red"]
+  - name: Date
+    expr: source.date
+  - name: Month
+    expr: dim_cal.month
+  - name: Year
+    expr: dim_cal.year
+    comment: "Viewo Telecom fiscal year = calendar year (January-December)."
+    synonyms: ["fiscal year", "FY", "calendar year", "financial year"]
+  - name: Quarter
+    expr: dim_cal.quarter
+    comment: "Q1 = January-March, Q2 = April-June, Q3 = July-September, Q4 = October-December."
+    synonyms: ["quarter", "Q", "calendar quarter"]
+  - name: Reporting quarter
+    expr: dim_cal.reporting_quarter
+    comment: "Viewo Telecom results-reporting format: 1Q25 = January-March 2025, 2Q25 = April-June 2025."
+    synonyms: ["1Q25", "2Q25", "3Q25", "4Q25", "quarterly period"]
+  - name: Province
+    expr: source.province
+  - name: Region
+    expr: source.region
+    synonyms: ["autonomous community", "CCAA", "region"]
+  - name: Technology
+    expr: source.technology
+    synonyms: ["4G", "5G", "network generation"]
 measures:
-  - name: Minutos de corte no programado
-    expr: SUM(source.minutos_corte_no_programado)
-  - name: Minutos de mantenimiento programado
-    expr: SUM(source.minutos_corte_programado)
-  - name: Disponibilidad de red
-    expr: 1 - SUM(source.minutos_corte_no_programado) / SUM(source.minutos_disponibles)
-    comment: "Disponibilidad OFICIAL = 1 - minutos de corte total NO programado / minutos-celda disponibles. Las ventanas de mantenimiento programado NO penalizan."
-    synonyms: ["disponibilidad", "uptime", "availability", "SLA de red"]
+  - name: Unplanned outage minutes
+    expr: SUM(source.unplanned_outage_minutes)
+  - name: Planned maintenance minutes
+    expr: SUM(source.planned_outage_minutes)
+  - name: Network availability
+    expr: 1 - SUM(source.unplanned_outage_minutes) / SUM(source.available_minutes)
+    comment: "OFFICIAL availability = 1 - non-planned full outage minutes / available cell-minutes. Planned maintenance windows do NOT penalize."
+    synonyms: ["availability", "uptime", "network SLA", "SLA"]
     format:
       type: percentage
       decimal_places: {type: exact, places: 4}

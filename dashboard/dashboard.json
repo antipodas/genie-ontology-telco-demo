@@ -1,81 +1,81 @@
 {
  "datasets": [
   {
-   "name": "ds_kpis_fy",
-   "displayName": "Kpis Fy",
+   "name": "ds_kpis_year",
+   "displayName": "Kpis Year",
    "queryLines": [
     "SELECT\n",
-    "  (SELECT MEASURE(`ARPU`) FROM finanzas.mv_ingresos WHERE `Año` = 2025) AS arpu,\n",
-    "  (SELECT MEASURE(`Ingresos de servicio`) FROM finanzas.mv_ingresos WHERE `Año` = 2025) AS ingresos_servicio,\n",
-    "  (SELECT MEASURE(`Tasa de churn`) FROM clientes.mv_churn WHERE `Año` = 2025) AS churn,\n",
-    "  (SELECT MEASURE(`NPS`) FROM clientes.mv_nps WHERE `Año` = 2025) AS nps,\n",
-    "  (SELECT MEASURE(`Disponibilidad de red`) FROM red.mv_disponibilidad_red WHERE `Año` = 2025) AS disponibilidad\n"
+    "  (SELECT MEASURE(`ARPU`) FROM finance.mv_revenue WHERE `Year` = 2025) AS arpu,\n",
+    "  (SELECT MEASURE(`Service revenue`) FROM finance.mv_revenue WHERE `Year` = 2025) AS service_revenue,\n",
+    "  (SELECT MEASURE(`Churn rate`) FROM customers.mv_churn WHERE `Year` = 2025) AS churn,\n",
+    "  (SELECT MEASURE(`NPS`) FROM customers.mv_nps WHERE `Year` = 2025) AS nps,\n",
+    "  (SELECT MEASURE(`Network availability`) FROM network.mv_network_availability WHERE `Year` = 2025) AS availability\n"
    ]
   },
   {
-   "name": "ds_ingresos_mes",
-   "displayName": "Ingresos Mes",
+   "name": "ds_revenue_month",
+   "displayName": "Revenue Month",
    "queryLines": [
-    "SELECT `Mes` AS mes, `Año` AS anio,\n",
+    "SELECT `Month` AS month, `Year` AS fiscal_year,\n",
     "  MEASURE(`ARPU`) AS arpu,\n",
-    "  MEASURE(`Ingresos de servicio`) AS ingresos_servicio,\n",
-    "  MEASURE(`Venta de terminales`) AS venta_terminales\n",
-    "FROM finanzas.mv_ingresos GROUP BY ALL ORDER BY mes\n"
+    "  MEASURE(`Service revenue`) AS service_revenue,\n",
+    "  MEASURE(`Device sales`) AS device_sales\n",
+    "FROM finance.mv_revenue GROUP BY ALL ORDER BY month\n"
    ]
   },
   {
-   "name": "ds_churn_mes",
-   "displayName": "Churn Mes",
+   "name": "ds_churn_month",
+   "displayName": "Churn Month",
    "queryLines": [
-    "SELECT `Mes` AS mes, `Año` AS anio,\n",
-    "  MEASURE(`Tasa de churn`) AS churn,\n",
-    "  MEASURE(`Bajas voluntarias`) AS bajas_voluntarias,\n",
-    "  MEASURE(`Bajas por impago`) AS bajas_impago\n",
-    "FROM clientes.mv_churn GROUP BY ALL ORDER BY mes\n"
+    "SELECT `Month` AS month, `Year` AS fiscal_year,\n",
+    "  MEASURE(`Churn rate`) AS churn,\n",
+    "  MEASURE(`Voluntary disconnections`) AS voluntary_disconnections,\n",
+    "  MEASURE(`Non-payment disconnections`) AS non_payment_disconnections\n",
+    "FROM customers.mv_churn GROUP BY ALL ORDER BY month\n"
    ]
   },
   {
-   "name": "ds_nps_canal",
-   "displayName": "Nps Canal",
+   "name": "ds_nps_channel",
+   "displayName": "Nps Channel",
    "queryLines": [
-    "SELECT `Canal de encuesta` AS canal, `Año` AS anio, MEASURE(`NPS`) AS nps, MEASURE(`Encuestas`) AS encuestas\n",
-    "FROM clientes.mv_nps WHERE `Año` = 2025 GROUP BY ALL ORDER BY nps DESC\n"
+    "SELECT `Survey channel` AS channel, `Year` AS fiscal_year, MEASURE(`NPS`) AS nps, MEASURE(`Surveys`) AS surveys\n",
+    "FROM customers.mv_nps WHERE `Year` = 2025 GROUP BY ALL ORDER BY nps DESC\n"
    ]
   },
   {
-   "name": "ds_aportacion",
-   "displayName": "Aportacion",
+   "name": "ds_audiovisual_levy",
+   "displayName": "Audiovisual Levy",
    "queryLines": [
-    "SELECT `Año` AS anio,\n",
-    "  MEASURE(`Ingresos de servicio`) AS ingresos_servicio,\n",
-    "  CASE `Año` WHEN 2024 THEN 0.009 WHEN 2025 THEN 0.012 ELSE 0.015 END AS tipo_planificacion_audiovisual,\n",
-    "  MEASURE(`Ingresos de servicio`) * CASE `Año` WHEN 2024 THEN 0.009 WHEN 2025 THEN 0.012 ELSE 0.015 END AS aportacion_fondo_audiovisual\n",
-    "FROM finanzas.mv_ingresos GROUP BY ALL ORDER BY anio\n"
+    "SELECT `Year` AS fiscal_year,\n",
+    "  MEASURE(`Service revenue`) AS service_revenue,\n",
+    "  CASE `Year` WHEN 2024 THEN 0.009 WHEN 2025 THEN 0.012 ELSE 0.015 END AS audiovisual_planning_rate,\n",
+    "  MEASURE(`Service revenue`) * CASE `Year` WHEN 2024 THEN 0.009 WHEN 2025 THEN 0.012 ELSE 0.015 END AS audiovisual_contribution\n",
+    "FROM finance.mv_revenue GROUP BY ALL ORDER BY fiscal_year\n"
    ]
   },
   {
-   "name": "ds_red_mes",
-   "displayName": "Red Mes",
+   "name": "ds_network_month",
+   "displayName": "Network Month",
    "queryLines": [
-    "SELECT `Mes` AS mes, `Año` AS anio, MEASURE(`Disponibilidad de red`) AS disponibilidad,\n",
-    "  MEASURE(`Minutos de corte no programado`) AS minutos_corte\n",
-    "FROM red.mv_disponibilidad_red GROUP BY ALL ORDER BY mes\n"
+    "SELECT `Month` AS month, `Year` AS fiscal_year, MEASURE(`Network availability`) AS availability,\n",
+    "  MEASURE(`Unplanned outage minutes`) AS outage_minutes\n",
+    "FROM network.mv_network_availability GROUP BY ALL ORDER BY month\n"
    ]
   }
  ],
  "pages": [
   {
-   "name": "direccion",
-   "displayName": "Dirección",
+   "name": "executive",
+   "displayName": "Executive",
    "pageType": "PAGE_TYPE_CANVAS",
    "layoutVersion": "GRID_V1",
    "layout": [
     {
      "widget": {
-      "name": "titulo",
+      "name": "title",
       "multilineTextboxSpec": {
        "lines": [
-        "# Unity Ontology Demo · Cuadro de Mando de Dirección\n"
+        "# Unity Ontology Demo · Executive Dashboard\n"
        ]
       }
      },
@@ -88,11 +88,11 @@
     },
     {
      "widget": {
-      "name": "subtitulo",
+      "name": "subtitle",
       "multilineTextboxSpec": {
        "lines": [
-        "KPIs **oficiales** calculados sobre las metric views certificadas de Unity Catalog. ",
-        "Ejercicio = año natural. Excluye cuentas internas (TST-) y, en ARPU y churn, las líneas M2M/IoT."
+        "Official KPIs calculated on Unity Catalog's certified metric views. ",
+        "Fiscal year = calendar year. Excludes internal accounts (TST-) and, for ARPU and churn, M2M/IoT lines."
        ]
       }
      },
@@ -110,7 +110,7 @@
        {
         "name": "main_query",
         "query": {
-         "datasetName": "ds_kpis_fy",
+         "datasetName": "ds_kpis_year",
          "fields": [
           {
            "name": "arpu",
@@ -127,7 +127,7 @@
        "encodings": {
         "value": {
          "fieldName": "arpu",
-         "displayName": "ARPU 2025 (€/línea/mes)",
+         "displayName": "ARPU 2025 (€/line/month)",
          "format": {
           "type": "number-currency",
           "currencyCode": "EUR",
@@ -140,7 +140,7 @@
        },
        "frame": {
         "showTitle": true,
-        "title": "ARPU 2025 (€/línea/mes)"
+        "title": "ARPU 2025 (€/line/month)"
        }
       }
      },
@@ -158,7 +158,7 @@
        {
         "name": "main_query",
         "query": {
-         "datasetName": "ds_kpis_fy",
+         "datasetName": "ds_kpis_year",
          "fields": [
           {
            "name": "churn",
@@ -175,7 +175,7 @@
        "encodings": {
         "value": {
          "fieldName": "churn",
-         "displayName": "Churn voluntario mensual 2025",
+         "displayName": "Voluntary churn per month 2025",
          "format": {
           "type": "number-percent",
           "decimalPlaces": {
@@ -187,7 +187,7 @@
        },
        "frame": {
         "showTitle": true,
-        "title": "Churn voluntario mensual 2025"
+        "title": "Voluntary churn per month 2025"
        }
       }
      },
@@ -205,7 +205,7 @@
        {
         "name": "main_query",
         "query": {
-         "datasetName": "ds_kpis_fy",
+         "datasetName": "ds_kpis_year",
          "fields": [
           {
            "name": "nps",
@@ -247,16 +247,16 @@
     },
     {
      "widget": {
-      "name": "kpi-disp",
+      "name": "kpi-avail",
       "queries": [
        {
         "name": "main_query",
         "query": {
-         "datasetName": "ds_kpis_fy",
+         "datasetName": "ds_kpis_year",
          "fields": [
           {
-           "name": "disponibilidad",
-           "expression": "`disponibilidad`"
+           "name": "availability",
+           "expression": "`availability`"
           }
          ],
          "disaggregated": true
@@ -268,8 +268,8 @@
        "widgetType": "counter",
        "encodings": {
         "value": {
-         "fieldName": "disponibilidad",
-         "displayName": "Disponibilidad de red 2025",
+         "fieldName": "availability",
+         "displayName": "Network availability 2025",
          "format": {
           "type": "number-percent",
           "decimalPlaces": {
@@ -281,7 +281,7 @@
        },
        "frame": {
         "showTitle": true,
-        "title": "Disponibilidad de red 2025"
+        "title": "Network availability 2025"
        }
       }
      },
@@ -294,16 +294,16 @@
     },
     {
      "widget": {
-      "name": "arpu-mes",
+      "name": "arpu-month",
       "queries": [
        {
         "name": "main_query",
         "query": {
-         "datasetName": "ds_ingresos_mes",
+         "datasetName": "ds_revenue_month",
          "fields": [
           {
-           "name": "mes",
-           "expression": "`mes`"
+           "name": "month",
+           "expression": "`month`"
           },
           {
            "name": "arpu",
@@ -319,8 +319,8 @@
        "widgetType": "line",
        "encodings": {
         "x": {
-         "fieldName": "mes",
-         "displayName": "mes",
+         "fieldName": "month",
+         "displayName": "month",
          "scale": {
           "type": "temporal"
          }
@@ -343,9 +343,9 @@
        },
        "frame": {
         "showTitle": true,
-        "title": "ARPU mensual oficial",
+        "title": "Official monthly ARPU",
         "showDescription": true,
-        "description": "Ingresos de servicio (sin terminales, altas ni penalizaciones) / líneas facturadas. Sin M2M/IoT ni cuentas internas."
+        "description": "Service revenue (excluding devices, activations and penalties) / billed lines. Excludes M2M/IoT and internal accounts."
        }
       }
      },
@@ -358,24 +358,24 @@
     },
     {
      "widget": {
-      "name": "ingresos-mes",
+      "name": "revenue-month",
       "queries": [
        {
         "name": "main_query",
         "query": {
-         "datasetName": "ds_ingresos_mes",
+         "datasetName": "ds_revenue_month",
          "fields": [
           {
-           "name": "mes",
-           "expression": "`mes`"
+           "name": "month",
+           "expression": "`month`"
           },
           {
-           "name": "ingresos_servicio",
-           "expression": "`ingresos_servicio`"
+           "name": "service_revenue",
+           "expression": "`service_revenue`"
           },
           {
-           "name": "venta_terminales",
-           "expression": "`venta_terminales`"
+           "name": "device_sales",
+           "expression": "`device_sales`"
           }
          ],
          "disaggregated": true
@@ -387,8 +387,8 @@
        "widgetType": "bar",
        "encodings": {
         "x": {
-         "fieldName": "mes",
-         "displayName": "mes",
+         "fieldName": "month",
+         "displayName": "month",
          "scale": {
           "type": "temporal"
          }
@@ -399,21 +399,21 @@
          },
          "fields": [
           {
-           "fieldName": "ingresos_servicio",
-           "displayName": "Ingresos de servicio"
+           "fieldName": "service_revenue",
+           "displayName": "Service revenue"
           },
           {
-           "fieldName": "venta_terminales",
-           "displayName": "Venta de terminales"
+           "fieldName": "device_sales",
+           "displayName": "Device sales"
           }
          ]
         }
        },
        "frame": {
         "showTitle": true,
-        "title": "Ingresos de servicio vs venta de terminales",
+        "title": "Service revenue vs device sales",
         "showDescription": true,
-        "description": "La venta de terminales NO es ingreso de servicio y no entra en el ARPU."
+        "description": "Device sales are NOT service revenue and are not part of the ARPU."
        }
       }
      },
@@ -426,16 +426,16 @@
     },
     {
      "widget": {
-      "name": "churn-mes",
+      "name": "churn-month",
       "queries": [
        {
         "name": "main_query",
         "query": {
-         "datasetName": "ds_churn_mes",
+         "datasetName": "ds_churn_month",
          "fields": [
           {
-           "name": "mes",
-           "expression": "`mes`"
+           "name": "month",
+           "expression": "`month`"
           },
           {
            "name": "churn",
@@ -451,8 +451,8 @@
        "widgetType": "line",
        "encodings": {
         "x": {
-         "fieldName": "mes",
-         "displayName": "mes",
+         "fieldName": "month",
+         "displayName": "month",
          "scale": {
           "type": "temporal"
          }
@@ -474,9 +474,9 @@
        },
        "frame": {
         "showTitle": true,
-        "title": "Churn voluntario mensual",
+        "title": "Monthly voluntary churn",
         "showDescription": true,
-        "description": "Bajas voluntarias (portabilidad saliente + baja voluntaria) / parque a inicio de mes. El impago NO es churn."
+        "description": "Voluntary disconnections (port-out + voluntary cancellation) / base at the start of the month. Non-payment is NOT churn."
        }
       }
      },
@@ -489,16 +489,16 @@
     },
     {
      "widget": {
-      "name": "nps-canal",
+      "name": "nps-channel",
       "queries": [
        {
         "name": "main_query",
         "query": {
-         "datasetName": "ds_nps_canal",
+         "datasetName": "ds_nps_channel",
          "fields": [
           {
-           "name": "canal",
-           "expression": "`canal`"
+           "name": "channel",
+           "expression": "`channel`"
           },
           {
            "name": "nps",
@@ -514,8 +514,8 @@
        "widgetType": "bar",
        "encodings": {
         "x": {
-         "fieldName": "canal",
-         "displayName": "canal",
+         "fieldName": "channel",
+         "displayName": "channel",
          "scale": {
           "type": "categorical"
          }
@@ -537,9 +537,9 @@
        },
        "frame": {
         "showTitle": true,
-        "title": "NPS por canal de encuesta (2025)",
+        "title": "NPS by survey channel (2025)",
         "showDescription": true,
-        "description": "NPS = % promotores (9-10) − % detractores (0-6). No es la puntuación media."
+        "description": "NPS = % promoters (9-10) − % detractors (0-6). It is not the average score."
        }
       }
      },
@@ -552,28 +552,28 @@
     },
     {
      "widget": {
-      "name": "aportacion",
+      "name": "audiovisual-levy",
       "queries": [
        {
         "name": "main_query",
         "query": {
-         "datasetName": "ds_aportacion",
+         "datasetName": "ds_audiovisual_levy",
          "fields": [
           {
-           "name": "anio",
-           "expression": "`anio`"
+           "name": "fiscal_year",
+           "expression": "`fiscal_year`"
           },
           {
-           "name": "ingresos_servicio",
-           "expression": "`ingresos_servicio`"
+           "name": "service_revenue",
+           "expression": "`service_revenue`"
           },
           {
-           "name": "tipo_planificacion_audiovisual",
-           "expression": "`tipo_planificacion_audiovisual`"
+           "name": "audiovisual_planning_rate",
+           "expression": "`audiovisual_planning_rate`"
           },
           {
-           "name": "aportacion_fondo_audiovisual",
-           "expression": "`aportacion_fondo_audiovisual`"
+           "name": "audiovisual_contribution",
+           "expression": "`audiovisual_contribution`"
           }
          ],
          "disaggregated": true
@@ -586,12 +586,12 @@
        "encodings": {
         "columns": [
          {
-          "fieldName": "anio",
-          "displayName": "Ejercicio"
+          "fieldName": "fiscal_year",
+          "displayName": "Fiscal year"
          },
          {
-          "fieldName": "ingresos_servicio",
-          "displayName": "Base: ingresos de servicio",
+          "fieldName": "service_revenue",
+          "displayName": "Base: service revenue",
           "format": {
            "type": "number-currency",
            "currencyCode": "EUR",
@@ -602,8 +602,8 @@
           }
          },
          {
-          "fieldName": "tipo_planificacion_audiovisual",
-          "displayName": "Tipo de planificación",
+          "fieldName": "audiovisual_planning_rate",
+          "displayName": "Planning rate",
           "format": {
            "type": "number-percent",
            "decimalPlaces": {
@@ -613,8 +613,8 @@
           }
          },
          {
-          "fieldName": "aportacion_fondo_audiovisual",
-          "displayName": "Aportación (€)",
+          "fieldName": "audiovisual_contribution",
+          "displayName": "Contribution (€)",
           "format": {
            "type": "number-currency",
            "currencyCode": "EUR",
@@ -628,7 +628,7 @@
        },
        "frame": {
         "showTitle": true,
-        "title": "Aportación al Fondo Audiovisual por ejercicio (tipos de planificación de Finanzas)"
+        "title": "Audiovisual Fund contribution by fiscal year (Finance planning rates)"
        }
       }
      },
@@ -641,20 +641,20 @@
     },
     {
      "widget": {
-      "name": "red-mes",
+      "name": "network-month",
       "queries": [
        {
         "name": "main_query",
         "query": {
-         "datasetName": "ds_red_mes",
+         "datasetName": "ds_network_month",
          "fields": [
           {
-           "name": "mes",
-           "expression": "`mes`"
+           "name": "month",
+           "expression": "`month`"
           },
           {
-           "name": "disponibilidad",
-           "expression": "`disponibilidad`"
+           "name": "availability",
+           "expression": "`availability`"
           }
          ],
          "disaggregated": true
@@ -666,15 +666,15 @@
        "widgetType": "line",
        "encodings": {
         "x": {
-         "fieldName": "mes",
-         "displayName": "mes",
+         "fieldName": "month",
+         "displayName": "month",
          "scale": {
           "type": "temporal"
          }
         },
         "y": {
-         "fieldName": "disponibilidad",
-         "displayName": "Disponibilidad",
+         "fieldName": "availability",
+         "displayName": "Availability",
          "scale": {
           "type": "quantitative"
          },
@@ -689,9 +689,9 @@
        },
        "frame": {
         "showTitle": true,
-        "title": "Disponibilidad de red mensual",
+        "title": "Monthly network availability",
         "showDescription": true,
-        "description": "1 − minutos de corte total NO programado / minutos-celda. El mantenimiento programado no penaliza."
+        "description": "1 − unplanned FULL_OUTAGE minutes / cell-minutes. Planned maintenance does not penalise."
        }
       }
      },
@@ -704,15 +704,15 @@
     },
     {
      "widget": {
-      "name": "glosario",
+      "name": "glossary",
       "multilineTextboxSpec": {
        "lines": [
-        "## Glosario de KPIs (fuente: Finanzas, Comercial y Operaciones de Red)\n",
+        "## KPI glossary (sources: Finance, Commercial and Network Operations)\n",
         "\n",
-        "- **Ejercicio**: año natural (enero-diciembre). Trimestres en formato de resultados: 1T25, 2T25...\n",
-        "- **Tipos de planificación del Fondo Audiovisual**: 2024 = 0,90 %, 2025 = 1,20 %, 2026 = 1,50 %. La tabla ref_tasas_regulatorias solo guarda el vigente (1,50 %).\n",
-        "- **Churn oficial**: solo bajas voluntarias. IMPAGO, MIGRACION_PREPAGO_POSTPAGO y CAMBIO_TITULAR no son churn.\n",
-        "- **Fuente de facturación**: finanzas.fact_facturacion_mensual (sin IVA). La tabla legacy.facturacion_sap_bw está deprecada.\n"
+        "- **Fiscal year**: calendar year (January-December). Reporting quarters: 1Q25, 2Q25...\n",
+        "- **Audiovisual Fund planning rates**: 2024 = 0.90 %, 2025 = 1.20 %, 2026 = 1.50 %. The table ref_regulatory_levies only stores the current rate (1.50 %).\n",
+        "- **Official churn**: voluntary disconnections only. NON_PAYMENT, PREPAID_TO_POSTPAID and OWNER_CHANGE are not churn.\n",
+        "- **Billing source**: finance.fact_monthly_billing (excluding VAT). The legacy table legacy.sap_bw_billing is deprecated.\n"
        ]
       }
      },

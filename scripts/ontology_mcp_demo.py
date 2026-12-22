@@ -8,7 +8,7 @@ context that Genie One uses: it connects to the Genie One MCP server
 
 What this script does:
   1. Lists the tools the server exposes.
-  2. ontology_list_domains: the domains the caller can see.
+  2. ontology_list_domains: the domains the caller can see (all pages, not only the first one).
   3. ontology_search: business context for a trap question (official churn definition).
   4. genie_ask: asks the question end to end and prints Genie One's answer.
 
@@ -21,6 +21,7 @@ USE SCHEMA on system.ai. Every call runs with the caller's own permissions.
 """
 import argparse
 import asyncio
+import contextlib
 import json
 
 from databricks.sdk import WorkspaceClient
@@ -32,8 +33,6 @@ try:  # MCP Python SDK 1.x
     def connect(url, headers):
         return streamablehttp_client(url, headers=headers)
 except ImportError:  # MCP Python SDK 2.x
-    import contextlib
-
     import httpx2
     from mcp.client.streamable_http import streamable_http_client
 
@@ -43,14 +42,16 @@ except ImportError:  # MCP Python SDK 2.x
             async with streamable_http_client(url, http_client=http) as streams:
                 yield streams
 
+
 def structured(result):
     """structuredContent in MCP SDK 1.x, structured_content in 2.x."""
     return getattr(result, "structuredContent", None) if hasattr(result, "structuredContent") else getattr(result, "structured_content", None)
 
 
-DEFAULT_Q = "¿Cómo se calcula el churn oficial de Viewo Telecom y cuál fue en 2025?"
-DEFAULT_SEARCH = "churn oficial Viewo Telecom"
+DEFAULT_Q = "How is Viewo Telecom's official churn calculated and what was it in 2025?"
+DEFAULT_SEARCH = "Viewo Telecom official churn"
 DOMAIN_PREFIX = "Unity Ontology Demo"
+DOMAIN_PAGE_SIZE = 1000  # maximum accepted by ontology_list_domains (the default is only 100)
 
 
 def tool_schema(tool) -> dict:
@@ -67,6 +68,21 @@ def show(result, limit=1800):
     return data
 
 
+async def list_all_domains(session) -> tuple[list, int]:
+    """Follows next_page_token until it is absent: each call returns one backend page."""
+    domains, token, pages = [], None, 0
+    while True:
+        args = {"page_size": DOMAIN_PAGE_SIZE}
+        if token:
+            args["page_token"] = token
+        data = structured(await session.call_tool("ontology_list_domains", args)) or {}
+        pages += 1
+        domains += data.get("domains", [])
+        token = data.get("next_page_token")
+        if not token:
+            return domains, pages
+
+
 async def main(profile: str, question: str, search_query: str, skip_ask: bool):
     w = WorkspaceClient(profile=profile)
     url = f"{w.config.host.rstrip('/')}/ai-gateway/mcp-services/system.ai.genie_one_mcp?o={w.get_workspace_id()}"
@@ -80,9 +96,9 @@ async def main(profile: str, question: str, search_query: str, skip_ask: bool):
 
             if "ontology_list_domains" in tools:
                 print("2) ontology_list_domains (only the demo domains)")
-                data = structured(await session.call_tool("ontology_list_domains", {})) or {}
-                mine = [d for d in data.get("domains", []) if (d.get("display_name") or "").startswith(DOMAIN_PREFIX)]
-                print(f"   {len(data.get('domains', []))} domains visible, {len(mine)} from this demo")
+                domains, pages = await list_all_domains(session)
+                mine = [d for d in domains if (d.get("display_name") or "").startswith(DOMAIN_PREFIX)]
+                print(f"   {len(domains)} domains visible (read in {pages} page(s)), {len(mine)} from this demo")
                 for d in mine:
                     print(f"   · {d['display_name']}: {(d.get('description') or '')[:110]}")
                 print()

@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """
-Genera la INSTANTÁNEA del grafo de conocimiento de Viewo Telecom para la app
-"Unity Ontology Demo · Ontology Explorer" (desarrollo propio, NO es el Ontology Manager).
+Builds the knowledge graph SNAPSHOT of Viewo Telecom for the app
+"Viewo Telecom · Ontology Explorer" (our own explorer, NOT the Ontology Manager).
 
-Lee de las APIs reales del workspace:
+Reads from the real workspace APIs:
   - Domains / subdomains          GET /api/2.0/domains
   - Pages                         GET /api/2.0/knowledge/pages
-  - Tablas, vistas, metric views  system.information_schema (+ tags de certificación y dominio)
-  - Dashboard, notebooks, queries, Genie Agents (+ sus tags de certificación)
-  - KPIs certificados (valor 2025) consultando las metric views
-Relaciones: se derivan de las definiciones (YAML de metric views, SQL del dashboard,
-queries y notebooks, fuentes de los Genie Agents, tablas citadas en las Pages) y del
-linaje de Unity Catalog (system.access.table_lineage) cuando ya está disponible.
+  - Tables, views, metric views   system.information_schema (+ certification and domain tags)
+  - Dashboard, notebooks, queries, Genie Agents (+ their certification tags)
+  - Certified KPIs (2025 value) queried from the metric views
+Relations are derived from the definitions (metric view YAML, dashboard SQL, queries and
+notebooks, Genie Agent sources, tables cited in the Pages) and from Unity Catalog lineage
+(system.access.table_lineage) when it is already available.
 
-Uso: python3 scripts/build_graph.py --profile <perfil>
-Salida: app/genie-ontology-explorer/client/public/graph.json
+Usage: python3 scripts/build_graph.py --profile <profile>
+Output: app/ontology-explorer/client/public/graph.json
 """
 import argparse
 import base64
@@ -36,18 +36,18 @@ from databricks.sdk.service.workspace import ExportFormat
 
 CATALOG = "ontology_demo"
 ROOT = "Unity Ontology Demo"
-BASE = "/Workspace/Shared/Ontology Demo - Unity Ontology"
-OUT = "app/genie-ontology-explorer/client/public/graph.json"
-REF = re.compile(r"\bviewo\.([a-z_]+)\.([a-z_]+)\b")
-# Linaje del pipeline de datos (sql/02 y sql/04): tabla destino <- tablas origen
+BASE = "/Workspace/Shared/Unity Ontology Demo"
+OUT = "app/ontology-explorer/client/public/graph.json"
+REF = re.compile(r"\bontology_demo\.([a-z_]+)\.([a-z_]+)\b")
+# Data pipeline lineage (sql/02 and sql/04): target table <- source tables
 PIPELINE = {
-    "clientes.dim_cliente": ["referencia.dim_provincia"],
-    "clientes.dim_linea": ["clientes.dim_cliente"],
-    "clientes.fact_parque_mensual": ["clientes.dim_linea", "clientes.dim_cliente"],
-    "finanzas.fact_facturacion_mensual": ["clientes.fact_parque_mensual", "clientes.dim_tarifa", "clientes.dim_linea"],
-    "legacy.facturacion_sap_bw": ["finanzas.fact_facturacion_mensual"],
-    "red.dim_celda": ["referencia.dim_provincia"],
-    "red.agg_disponibilidad_diaria": ["red.fact_incidencias_red", "red.dim_celda"],
+    "customers.dim_customer": ["reference.dim_province"],
+    "customers.dim_line": ["customers.dim_customer"],
+    "customers.fact_monthly_base": ["customers.dim_line", "customers.dim_customer"],
+    "finance.fact_monthly_billing": ["customers.fact_monthly_base", "customers.dim_plan", "customers.dim_line"],
+    "legacy.sap_bw_billing": ["finance.fact_monthly_billing"],
+    "network.dim_cell": ["reference.dim_province"],
+    "network.agg_daily_availability": ["network.fact_network_incidents", "network.dim_cell"],
 }
 
 
@@ -125,30 +125,30 @@ def main():
                        "url": f"{host}/explore/data/{CATALOG}/{t['table_schema']}/{t['table_name']}{o}"})
         if kind == "metric_view":
             for s, n in REF.findall(views.get(key, "")):
-                add_edge(f"uc:{s}.{n}", f"uc:{key}", "alimenta")
+                add_edge(f"uc:{s}.{n}", f"uc:{key}", "feeds")
     for dst, srcs in PIPELINE.items():
         for s in srcs:
-            add_edge(f"uc:{s}", f"uc:{dst}", "alimenta")
-    try:  # linaje real de UC si ya existe
+            add_edge(f"uc:{s}", f"uc:{dst}", "feeds")
+    try:  # real UC lineage, if it already exists
         for r in sql(w, wh, f"""SELECT DISTINCT source_table_full_name s, target_table_full_name t FROM system.access.table_lineage
                                 WHERE source_table_catalog = '{CATALOG}' AND target_table_catalog = '{CATALOG}' AND target_table_full_name IS NOT NULL"""):
-            add_edge("uc:" + r["s"].split(".", 1)[1], "uc:" + r["t"].split(".", 1)[1], "alimenta")
+            add_edge("uc:" + r["s"].split(".", 1)[1], "uc:" + r["t"].split(".", 1)[1], "feeds")
     except Exception as e:
-        print("  (sin linaje de sistema todavía)", str(e)[:80])
+        print("  (no system lineage yet)", str(e)[:80])
 
-    # ---------------- KPIs certificados (valor 2025)
+    # ---------------- Certified KPIs (2025 value)
     kpis = {
-        "finanzas.mv_ingresos": [("ARPU", "MEASURE(`ARPU`)", "eur"), ("Ingresos de servicio", "MEASURE(`Ingresos de servicio`)", "eur_m"),
-                                 ("Ingresos totales", "MEASURE(`Ingresos totales`)", "eur_m")],
-        "clientes.mv_churn": [("Tasa de churn", "MEASURE(`Tasa de churn`)", "pct"), ("Bajas voluntarias", "MEASURE(`Bajas voluntarias`)", "int")],
-        "clientes.mv_nps": [("NPS", "MEASURE(`NPS`)", "num1"), ("Encuestas", "MEASURE(`Encuestas`)", "int")],
-        "red.mv_disponibilidad_red": [("Disponibilidad de red", "MEASURE(`Disponibilidad de red`)", "pct4")],
+        "finance.mv_revenue": [("ARPU", "MEASURE(`ARPU`)", "eur"), ("Service revenue", "MEASURE(`Service revenue`)", "eur_m"),
+                               ("Total revenue", "MEASURE(`Total revenue`)", "eur_m")],
+        "customers.mv_churn": [("Churn rate", "MEASURE(`Churn rate`)", "pct"), ("Voluntary disconnections", "MEASURE(`Voluntary disconnections`)", "int")],
+        "customers.mv_nps": [("NPS", "MEASURE(`NPS`)", "num1"), ("Surveys", "MEASURE(`Surveys`)", "int")],
+        "network.mv_network_availability": [("Network availability", "MEASURE(`Network availability`)", "pct4")],
     }
     for a_ in assets:
         mv = a_["full_name"].split(".", 1)[1]
         if mv in kpis:
             sel = ", ".join(f"{e} AS m{i}" for i, (_, e, _) in enumerate(kpis[mv]))
-            row = sql(w, wh, f"SELECT {sel} FROM {a_['full_name']} WHERE `Año` = 2025")[0]
+            row = sql(w, wh, f"SELECT {sel} FROM {a_['full_name']} WHERE `Year` = 2025")[0]
             a_["kpis"] = [{"name": n, "value": float(row[f"m{i}"]), "format": f, "period": "2025"} for i, (n, _, f) in enumerate(kpis[mv])]
 
     # ---------------- Dashboard
@@ -156,16 +156,17 @@ def main():
     dash = w.lakeview.get(did)
     ser = json.loads(dash.serialized_dashboard)
     dtext = " ".join("".join(ds.get("queryLines", [])) for ds in ser.get("datasets", []))
-    dtext = re.sub(r"\b(finanzas|clientes|red)\.(mv_[a-z_]+)", rf"{CATALOG}.\1.\2", dtext)
+    dtext = re.sub(r"\b(finance|customers|network)\.(mv_[a-z_]+)", rf"{CATALOG}.\1.\2", dtext)
     tg = entity_tags(a.profile, "dashboards", did)
     assets.append({"id": f"dash:{did}", "type": "dashboard", "name": dash.display_name, "domain": ROOT,
-                   "certification": tg.get("system.certification_status"), "description": "Cuadro de mando AI/BI publicado para Dirección: ARPU, churn, NPS, disponibilidad y aportación audiovisual.",
+                   "certification": tg.get("system.certification_status"),
+                   "description": "Published AI/BI executive dashboard: ARPU, churn, NPS, network availability and audiovisual levy.",
                    "url": f"{host}/sql/dashboardsv3/{did}/published{o}"})
     for r_ in refs(dtext):
-        add_edge(f"uc:{r_}", f"dash:{did}", "consume")
+        add_edge(f"uc:{r_}", f"dash:{did}", "consumes")
 
     # ---------------- Notebooks
-    nb_dom = {"Finanzas": f"{ROOT}/Finanzas", "Clientes": f"{ROOT}/Clientes", "Red": f"{ROOT}/Red", "Marketing": f"{ROOT}/Clientes"}
+    nb_dom = {"Finance": f"{ROOT}/Finance", "Customers": f"{ROOT}/Customers", "Network": f"{ROOT}/Network", "Marketing": f"{ROOT}/Customers"}
     for sub in nb_dom:
         for obj in w.workspace.list(f"{BASE}/{sub}"):
             src = base64.b64decode(w.workspace.export(obj.path, format=ExportFormat.SOURCE).content).decode("utf-8")
@@ -174,26 +175,27 @@ def main():
             nid = f"nb:{obj.object_id}"
             assets.append({"id": nid, "type": "notebook", "name": obj.path.split("/")[-1], "title": title, "domain": nb_dom[sub],
                            "certification": tg.get("system.certification_status"),
-                           "description": "Notebook de negocio: fuente de conocimiento APRENDIDO (Unity Ontology extrae snippets de aquí).",
+                           "description": "Business notebook: source of LEARNED knowledge (Unity Ontology extracts snippets from here).",
                            "url": f"{host}/editor/notebooks/{obj.object_id}{o}"})
             for r_ in refs(src):
-                add_edge(f"uc:{r_}", nid, "documenta")
+                add_edge(f"uc:{r_}", nid, "documents")
 
-    # ---------------- Queries guardadas
-    qdom = {"Finanzas": f"{ROOT}/Finanzas", "Aportación": f"{ROOT}/Finanzas", "Comercial": f"{ROOT}/Clientes", "Experiencia": f"{ROOT}/Clientes", "NOC": f"{ROOT}/Red"}
+    # ---------------- Saved queries
+    qdom = {"finance": f"{ROOT}/Finance", "levy": f"{ROOT}/Finance", "commercial": f"{ROOT}/Customers",
+            "experience": f"{ROOT}/Customers", "noc": f"{ROOT}/Network"}
     for q in w.queries.list():
         if not (q.display_name or "").startswith(f"{ROOT} ·"):
             continue
-        dom = next((v for k, v in qdom.items() if k in q.display_name), ROOT)
+        dom = next((v for k, v in qdom.items() if k in q.display_name.lower()), ROOT)
         qid = f"q:{q.id}"
         assets.append({"id": qid, "type": "query", "name": q.display_name.replace(f"{ROOT} · ", ""), "domain": dom,
                        "certification": None, "description": q.description or "", "url": f"{host}/sql/editor/{q.id}{o}"})
         for r_ in refs(q.query_text):
-            add_edge(f"uc:{r_}", qid, "consume")
+            add_edge(f"uc:{r_}", qid, "consumes")
 
     # ---------------- Genie Agents
     sids = json.load(open("genie/space_ids.json"))
-    gdom = {"A": ROOT, "B": ROOT, "C": f"{ROOT}/Red"}
+    gdom = {"A": ROOT, "A2": ROOT, "B": ROOT, "C": f"{ROOT}/Network"}
     for k, sid in sids.items():
         sp = w.api_client.do("GET", f"/api/2.0/genie/spaces/{sid}", query={"include_serialized_space": "true"})
         ser_s = json.loads(sp["serialized_space"])
@@ -204,7 +206,7 @@ def main():
                        "benchmarks": len(ser_s.get("benchmarks", {}).get("questions", [])),
                        "url": f"{host}/genie/rooms/{sid}{o}"})
         for t in ser_s["data_sources"].get("tables", []) + ser_s["data_sources"].get("metric_views", []):
-            add_edge("uc:" + t["identifier"].split(".", 1)[1], gid, "consume")
+            add_edge("uc:" + t["identifier"].split(".", 1)[1], gid, "consumes")
 
     # ---------------- Pages
     pages, tok = [], None
@@ -227,7 +229,7 @@ def main():
                           "body": full.get("body", ""), "state": full.get("state"),
                           "url": f"{host}/one/discover/pages/{pid}{o}"})
         for r_ in refs(full.get("body", "")):
-            add_edge(node, f"uc:{r_}", "define")
+            add_edge(node, f"uc:{r_}", "defines")
 
     ids = {x["id"] for x in assets} | {x["id"] for x in out_pages}
     edges = [e for e in edges if e["source"] in ids and e["target"] in ids]
@@ -241,7 +243,7 @@ def main():
     # Never commit workspace ids or hosts: see scripts/anonymize_snapshot.py.
     graph = anonymize(graph, host)
     json.dump(graph, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    print(f"OK {OUT}: {len(domains)} dominios, {len(assets)} activos, {len(out_pages)} pages, {len(edges)} relaciones")
+    print(f"OK {OUT}: {len(domains)} domains, {len(assets)} assets, {len(out_pages)} pages, {len(edges)} relations")
 
 
 if __name__ == "__main__":
