@@ -132,8 +132,8 @@ They are escalated to the Crisis Committee and reported to the CNMC."""),
 ]
 
 PAGE_LEVIES = ("Finance", "Regulatory levy planning rates (Unity Ontology Demo)",
-               ["planning rates", "planned rates", "Audiovisual Fund", "audiovisual levy", "CNMC"],
-               "Planning rates by fiscal year: Audiovisual Fund 0.90 % (2024), 1.20 % (2025), 1.50 % (2026).",
+               ["planning rates", "planned rates", "Audiovisual Fund", "audiovisual levy", "CNMC", "CNMC general operator levy", "operator levy"],
+               "Planning rates by fiscal year: Audiovisual Fund 0.90 % (2024), 1.20 % (2025), 1.50 % (2026); CNMC general operator levy 0.08 % (2024), 0.10 % (2025), 0.10 % (2026).",
                """| Levy | 2024 | 2025 | 2026 |
 |---|---|---|---|
 | Audiovisual Fund contribution | 0.90 % | 1.20 % | 1.50 % |

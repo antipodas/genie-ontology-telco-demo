@@ -1,0 +1,331 @@
+{
+ "config": {
+  "sample_questions": [
+   {
+    "id": "1f2cc8f04103514eb05da4e9631036c7",
+    "question": "Which channel has the worst NPS and how has it evolved?"
+   },
+   {
+    "id": "6153f420d4e15ec6b7d11722c56fb05b",
+    "question": "What Audiovisual Fund contribution did Finance plan for each fiscal year?"
+   },
+   {
+    "id": "8e2a0315681f55fb85b4878ce5eb154d",
+    "question": "How has voluntary churn evolved month by month?"
+   },
+   {
+    "id": "f295723a26c45383a83f6b6ff5466428",
+    "question": "What was the 2025 ARPU by line type?"
+   }
+  ]
+ },
+ "resources": {
+  "tables": [
+   {
+    "identifier": "ontology_demo.customers.mv_churn",
+    "column_configs": [
+     {
+      "column": "Destination operator",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column": "Disconnection reason",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column": "Line type",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column": "Segment",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column": "Year",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     }
+    ]
+   },
+   {
+    "identifier": "ontology_demo.customers.mv_nps",
+    "column_configs": [
+     {
+      "column": "Segment",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column": "Survey channel",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column": "Year",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     }
+    ]
+   },
+   {
+    "identifier": "ontology_demo.finance.mv_revenue",
+    "column_configs": [
+     {
+      "column": "Charge type",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column": "Line type",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column": "Province",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column": "Region",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column": "Reporting quarter",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column": "Segment",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column": "Year",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     }
+    ]
+   },
+   {
+    "identifier": "ontology_demo.finance.ref_regulatory_levies",
+    "column_configs": [
+     {
+      "column": "current_rate_pct",
+      "description": "Rate in force TODAY (2026). Do NOT use for earlier fiscal years: see the planning rates."
+     },
+     {
+      "column": "levy_code",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     }
+    ]
+   }
+  ]
+ },
+ "instructions": {
+  "text_instruction": {
+   "id": "14011af228e0516498161c0e8df1fb1f",
+   "content": "## PURPOSE\n- Answer management questions about revenue, ARPU, churn and NPS of Viewo Telecom (fictional operator).\n- Users: Management committee, Finance and Commercial. Answer in English.\n\n## DISAMBIGUATION\n- \"Year\", \"fiscal year\" or \"FY\" = calendar year (January-December). \"1Q25\" = January-March 2025 (Reporting quarter dimension).\n- \"Churn\" alone = official voluntary churn (Churn rate measure). If they ask for \"total disconnections\" or \"involuntary churn\", use those measures and clarify that they are not the official churn.\n- \"Revenue\" alone in ARPU or rate questions = service revenue.\n\n## DATA QUALITY NOTES\n- ref_regulatory_levies.current_rate_pct only contains the current rate (2026). For earlier fiscal years use the snippet \"Audiovisual Fund planning rate type\".\n\n## CONSTRAINTS\n- Do not show individual customer identifiers (customer_id).\n\n## Instructions you must follow when providing summaries\n- Always state the year or period used.\n- ARPU in euros with 2 decimals; churn as a percentage with 2 decimals; NPS with 1 decimal."
+  },
+  "example_question_sqls": [
+   {
+    "id": "1298e52f23a95f9787613ad38cf8236b",
+    "question": "Monthly evolution of voluntary churn",
+    "sql": "SELECT `Month`, MEASURE(`Churn rate`) AS churn, MEASURE(`Voluntary disconnections`) AS voluntary_disconnections FROM ontology_demo.customers.mv_churn GROUP BY ALL ORDER BY `Month`",
+    "usage_guidance": "Pattern: monthly time series."
+   },
+   {
+    "id": "17692fad199656ec9a669cef999d1e5c",
+    "question": "Top 3 operators taking the most of our lines through porting",
+    "sql": "SELECT `Destination operator`, MEASURE(`Voluntary disconnections`) AS lines FROM ontology_demo.customers.mv_churn WHERE `Disconnection reason` = 'PORT_OUT' AND `Destination operator` IS NOT NULL GROUP BY ALL ORDER BY lines DESC LIMIT 3",
+    "usage_guidance": "Pattern: ranking."
+   },
+   {
+    "id": "29e781b432c25bb8b9a2885aee4b0e4e",
+    "question": "How much is the Audiovisual Fund contribution per fiscal year according to the planning rates?",
+    "sql": "SELECT `Year`, MEASURE(`Service revenue`) AS base, CASE `Year` WHEN 2024 THEN 0.009 WHEN 2025 THEN 0.012 ELSE 0.015 END AS rate, MEASURE(`Service revenue`) * CASE `Year` WHEN 2024 THEN 0.009 WHEN 2025 THEN 0.012 ELSE 0.015 END AS contribution_eur FROM ontology_demo.finance.mv_revenue GROUP BY ALL ORDER BY `Year`",
+    "usage_guidance": "Pattern: apply each fiscal year's planning rate to service revenue."
+   },
+   {
+    "id": "e5f46e9a6de05580a34d152eebf2e124",
+    "question": "What is the ARPU by line type in 2025?",
+    "sql": "SELECT `Line type`, MEASURE(`ARPU`) AS arpu FROM ontology_demo.finance.mv_revenue WHERE `Year` = 2025 GROUP BY ALL ORDER BY arpu DESC",
+    "usage_guidance": "Pattern: certified measure by dimension and year."
+   }
+  ],
+  "sql_snippets": {
+   "expressions": [
+    {
+     "id": "b8752eef0ee057d9af79a63cfc143d34",
+     "alias": "audiovisual_planning_rate",
+     "display_name": "Audiovisual Fund planning rate type",
+     "sql": "CASE mv_revenue.`Year` WHEN 2024 THEN 0.009 WHEN 2025 THEN 0.012 ELSE 0.015 END",
+     "synonyms": [
+      "planned audiovisual levy",
+      "planning rate",
+      "planned rate type"
+     ]
+    }
+   ]
+  }
+ },
+ "benchmarks": {
+  "questions": [
+   {
+    "id": "ff93c33d20e4511da20eab4173905981",
+    "question": "Give me the ARPU for fiscal year 2025",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT MEASURE(`ARPU`) AS arpu FROM ontology_demo.finance.mv_revenue WHERE `Year` = 2025"
+     }
+    ]
+   },
+   {
+    "id": "f9bf60dcdf425d78a05bc38c8b29d8e9",
+    "question": "Which survey channel had the worst NPS in 2025?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT `Survey channel`, MEASURE(`NPS`) AS nps FROM ontology_demo.customers.mv_nps WHERE `Year` = 2025 GROUP BY ALL ORDER BY nps ASC LIMIT 1"
+     }
+    ]
+   },
+   {
+    "id": "daa6d0f8c33e5c5bbe1ab81b4674620d",
+    "question": "What was Viewo Telecom's ARPU in 2024?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT MEASURE(`ARPU`) AS arpu FROM ontology_demo.finance.mv_revenue WHERE `Year` = 2024"
+     }
+    ]
+   },
+   {
+    "id": "d4debf1e4d1e56fe9704cad0c0fc31b6",
+    "question": "What was service revenue in 2025?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT MEASURE(`Service revenue`) AS service_revenue FROM ontology_demo.finance.mv_revenue WHERE `Year` = 2025"
+     }
+    ]
+   },
+   {
+    "id": "d0eb4638db1c5dee8a330d04924d808b",
+    "question": "What was the average monthly churn rate in 2025?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT MEASURE(`Churn rate`) AS churn FROM ontology_demo.customers.mv_churn WHERE `Year` = 2025"
+     }
+    ]
+   },
+   {
+    "id": "c9fdaded070751f499a30ee3d49e373e",
+    "question": "How many disconnections that count as churn were there in 2024?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT MEASURE(`Voluntary disconnections`) AS disconnections FROM ontology_demo.customers.mv_churn WHERE `Year` = 2024"
+     }
+    ]
+   },
+   {
+    "id": "9b87e0378a4a54888751a60b27b45d32",
+    "question": "Which operator took the most lines through porting in 2025?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT `Destination operator`, MEASURE(`Voluntary disconnections`) AS lines FROM ontology_demo.customers.mv_churn WHERE `Year` = 2025 AND `Disconnection reason` = 'PORT_OUT' AND `Destination operator` IS NOT NULL GROUP BY ALL ORDER BY lines DESC LIMIT 1"
+     }
+    ]
+   },
+   {
+    "id": "972720309d6755a38b63093418a63c15",
+    "question": "What Audiovisual Fund contribution did Finance plan for 2024?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT MEASURE(`Service revenue`) * 0.009 AS contribution_eur FROM ontology_demo.finance.mv_revenue WHERE `Year` = 2024"
+     }
+    ]
+   },
+   {
+    "id": "75e02e96bed354d5afcaf744a08111a1",
+    "question": "What was Viewo Telecom's NPS in 2025?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT MEASURE(`NPS`) AS nps FROM ontology_demo.customers.mv_nps WHERE `Year` = 2025"
+     }
+    ]
+   },
+   {
+    "id": "695d590285bb563987459ec4127ced58",
+    "question": "ARPU by customer segment in 2025",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT `Segment`, MEASURE(`ARPU`) AS arpu FROM ontology_demo.finance.mv_revenue WHERE `Year` = 2025 GROUP BY ALL ORDER BY arpu DESC"
+     }
+    ]
+   },
+   {
+    "id": "4b6c8f42f49d57148081e2b98e612fc0",
+    "question": "How many non-payment disconnections were there in 2025?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT MEASURE(`Non-payment disconnections`) AS non_payment_disconnections FROM ontology_demo.customers.mv_churn WHERE `Year` = 2025"
+     }
+    ]
+   },
+   {
+    "id": "49c81b99af725fc89fa5adfd58fd4acd",
+    "question": "What was the ARPU in 1Q25?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT MEASURE(`ARPU`) AS arpu FROM ontology_demo.finance.mv_revenue WHERE `Reporting quarter` = '1Q25'"
+     }
+    ]
+   },
+   {
+    "id": "3fe410cbac295d579cee8b9266fa8093",
+    "question": "What was the average monthly churn in fiscal 2024?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT MEASURE(`Churn rate`) AS churn FROM ontology_demo.customers.mv_churn WHERE `Year` = 2024"
+     }
+    ]
+   },
+   {
+    "id": "34e94ceb83435b7a963c03c45a3dc100",
+    "question": "What was the ARPU for Fiber in 2025?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT MEASURE(`ARPU`) AS arpu FROM ontology_demo.finance.mv_revenue WHERE `Year` = 2025 AND `Line type` = 'Fiber'"
+     }
+    ]
+   },
+   {
+    "id": "21c9b2c7d25e5fa89f220db67a492b83",
+    "question": "How much did Viewo Telecom bill in total, excluding VAT, in 2024?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT MEASURE(`Total revenue`) AS total_revenue FROM ontology_demo.finance.mv_revenue WHERE `Year` = 2024"
+     }
+    ]
+   }
+  ]
+ }
+}

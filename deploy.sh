@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # =====================================================================
 #  Unity Ontology Demo · FULL DEPLOYMENT
-#  Usage:   ./deploy.sh <profile>
+#  Usage:   ./deploy.sh <profile> [--with-app]
+#           --with-app also deploys the optional Ontology Explorer app (instance graph and relations view)
 #  Requirements: databricks CLI >= 1.0, python3 with databricks-sdk, jq
 #  Idempotent: you can run it again without breaking anything.
 # =====================================================================
 set -euo pipefail
-PROFILE="${1:?Usage: ./deploy.sh <databricks-profile>}"
+PROFILE="${1:?Usage: ./deploy.sh <databricks-profile> [--with-app]}"
+WITH_APP=false; [[ "${2:-}" == "--with-app" ]] && WITH_APP=true
 cd "$(dirname "$0")"
 BASE="/Workspace/Shared/Unity Ontology Demo"
 WH=$(databricks warehouses list --profile "$PROFILE" -o json | jq -r '[.[] | select(.enable_serverless_compute==true)][0].id // .[0].id')
@@ -84,13 +86,18 @@ done
 echo "▶ STEP 8b · Unity Ontology from an external agent (MCP: ontology_list_domains, ontology_search)"
 python3 scripts/ontology_mcp_demo.py --profile "$PROFILE" --skip-ask || echo "  (warning) MCP not available: pip install mcp databricks-sdk"
 
-echo "▶ STEP 9 · App 'Viewo Telecom · Ontology Explorer' (graph of domains → assets → Pages)"
-python3 scripts/build_graph.py --profile "$PROFILE"
-python3 scripts/build_kg_snapshot.py --profile "$PROFILE" --warehouse-id "$WH"
-# the AppKit template uses pnpm; if your global pnpm is an alpha, use pnpm 10 via npx
-PNPM_SHIM=$(mktemp -d); printf '#!/bin/bash\nexec npx -y pnpm@10 "$@"\n' > "$PNPM_SHIM/pnpm"; chmod +x "$PNPM_SHIM/pnpm"
-( cd app/ontology-explorer && PATH="$PNPM_SHIM:$PATH" databricks apps deploy --profile "$PROFILE" | tail -3 )
-APP_URL=$(databricks apps get ontology-explorer --profile "$PROFILE" -o json | jq -r .url)
+APP_URL=""
+if $WITH_APP; then
+  echo "▶ STEP 9 · Optional app 'Viewo Telecom · Ontology Explorer' (instance graph and relations view)"
+  python3 scripts/build_graph.py --profile "$PROFILE"
+  python3 scripts/build_kg_snapshot.py --profile "$PROFILE" --warehouse-id "$WH"
+  # the AppKit template uses pnpm; if your global pnpm is an alpha, use pnpm 10 via npx
+  PNPM_SHIM=$(mktemp -d); printf '#!/bin/bash\nexec npx -y pnpm@10 "$@"\n' > "$PNPM_SHIM/pnpm"; chmod +x "$PNPM_SHIM/pnpm"
+  ( cd app/ontology-explorer && PATH="$PNPM_SHIM:$PATH" databricks apps deploy --profile "$PROFILE" | tail -3 )
+  APP_URL=$(databricks apps get ontology-explorer --profile "$PROFILE" -o json | jq -r .url)
+else
+  echo "▶ STEP 9 · Optional app skipped (Ontology Manager is the main view; run with --with-app to add the instance graph)"
+fi
 
 HOST=$(databricks auth env --profile "$PROFILE" -o json 2>/dev/null | jq -r .env.DATABRICKS_HOST)
 WSID=$(databricks current-user me --profile "$PROFILE" >/dev/null; databricks metastores current --profile "$PROFILE" -o json | jq -r .workspace_id)
@@ -102,7 +109,9 @@ echo "  Agent A (baseline) ... $HOST/genie/rooms/$(jq -r .A genie/space_ids.json
 echo "  Agent A2 (text) ...... $HOST/genie/rooms/$(jq -r .A2 genie/space_ids.json)"
 echo "  Agent B (curated) .... $HOST/genie/rooms/$(jq -r .B genie/space_ids.json)"
 echo "  Agent C (network) .... $HOST/genie/rooms/$(jq -r .C genie/space_ids.json)"
-echo "  Ontology Manager ..... $HOST/discover?o=$WSID  (Ontology tab)"
-echo "  Ontology Explorer .... $APP_URL"
-echo "  Instance graph ....... $APP_URL/?view=instances"
+echo "  Ontology Manager ..... $HOST/discover/ontology?o=$WSID"
+if [[ -n "$APP_URL" ]]; then
+  echo "  Ontology Explorer .... $APP_URL"
+  echo "  Instance graph ....... $APP_URL/?view=instances"
+fi
 echo "  Notebooks/queries .... $HOST/browse/folders (Shared/Unity Ontology Demo)"

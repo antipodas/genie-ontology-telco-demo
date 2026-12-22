@@ -1,0 +1,193 @@
+{
+ "config": {
+  "sample_questions": [
+   {
+    "id": "c6965e70ef3a5fc4b08226f0325ffc64",
+    "question": "What was the monthly churn in 2025?"
+   },
+   {
+    "id": "f397f0da03175c55ab1bc22783974e6f",
+    "question": "What was the ARPU in 2024?"
+   }
+  ]
+ },
+ "resources": {
+  "tables": [
+   {
+    "identifier": "ontology_demo.customers.dim_customer"
+   },
+   {
+    "identifier": "ontology_demo.customers.dim_line"
+   },
+   {
+    "identifier": "ontology_demo.customers.fact_monthly_base"
+   },
+   {
+    "identifier": "ontology_demo.customers.fact_nps_surveys"
+   },
+   {
+    "identifier": "ontology_demo.finance.fact_monthly_billing"
+   },
+   {
+    "identifier": "ontology_demo.finance.ref_regulatory_levies"
+   },
+   {
+    "identifier": "ontology_demo.legacy.sap_bw_billing"
+   }
+  ]
+ },
+ "benchmarks": {
+  "questions": [
+   {
+    "id": "fc4b9fc373c253f6871ea61017bd09f4",
+    "question": "What was service revenue in 2025?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT MEASURE(`Service revenue`) AS service_revenue FROM ontology_demo.finance.mv_revenue WHERE `Year` = 2025"
+     }
+    ]
+   },
+   {
+    "id": "eff432ab5aec51caa6d21ec57a845622",
+    "question": "ARPU by customer segment in 2025",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT `Segment`, MEASURE(`ARPU`) AS arpu FROM ontology_demo.finance.mv_revenue WHERE `Year` = 2025 GROUP BY ALL ORDER BY arpu DESC"
+     }
+    ]
+   },
+   {
+    "id": "d504e0e5f17654f59a9f51faf1002717",
+    "question": "Give me the ARPU for fiscal year 2025",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT MEASURE(`ARPU`) AS arpu FROM ontology_demo.finance.mv_revenue WHERE `Year` = 2025"
+     }
+    ]
+   },
+   {
+    "id": "c454608926be5bd8842f55c6f765d819",
+    "question": "What was the average monthly churn rate in 2025?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT MEASURE(`Churn rate`) AS churn FROM ontology_demo.customers.mv_churn WHERE `Year` = 2025"
+     }
+    ]
+   },
+   {
+    "id": "b941e8e3bd3c5f2abc47f20c8273df4a",
+    "question": "What was the ARPU in 1Q25?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT MEASURE(`ARPU`) AS arpu FROM ontology_demo.finance.mv_revenue WHERE `Reporting quarter` = '1Q25'"
+     }
+    ]
+   },
+   {
+    "id": "b79c30a3cd6256d5b654d235f9305559",
+    "question": "How many disconnections that count as churn were there in 2024?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT MEASURE(`Voluntary disconnections`) AS disconnections FROM ontology_demo.customers.mv_churn WHERE `Year` = 2024"
+     }
+    ]
+   },
+   {
+    "id": "aaec695917fa50f1ba0c5a7ef23a206a",
+    "question": "How much did Viewo Telecom bill in total, excluding VAT, in 2024?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT MEASURE(`Total revenue`) AS total_revenue FROM ontology_demo.finance.mv_revenue WHERE `Year` = 2024"
+     }
+    ]
+   },
+   {
+    "id": "999532a8d28851d1821c48d64ae184a8",
+    "question": "Which survey channel had the worst NPS in 2025?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT `Survey channel`, MEASURE(`NPS`) AS nps FROM ontology_demo.customers.mv_nps WHERE `Year` = 2025 GROUP BY ALL ORDER BY nps ASC LIMIT 1"
+     }
+    ]
+   },
+   {
+    "id": "8869bc2f59c153a9a473a8a1d5910e4a",
+    "question": "What was the average monthly churn in fiscal 2024?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT MEASURE(`Churn rate`) AS churn FROM ontology_demo.customers.mv_churn WHERE `Year` = 2024"
+     }
+    ]
+   },
+   {
+    "id": "802d8260543f542ca8e89ed19f4b6015",
+    "question": "What Audiovisual Fund contribution did Finance plan for 2024?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT MEASURE(`Service revenue`) * 0.009 AS contribution_eur FROM ontology_demo.finance.mv_revenue WHERE `Year` = 2024"
+     }
+    ]
+   },
+   {
+    "id": "74e0364e82065382a262b93b96530329",
+    "question": "How many non-payment disconnections were there in 2025?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT MEASURE(`Non-payment disconnections`) AS non_payment_disconnections FROM ontology_demo.customers.mv_churn WHERE `Year` = 2025"
+     }
+    ]
+   },
+   {
+    "id": "6c6dfba071a254848dc5c1782954bef2",
+    "question": "Which operator took the most lines through porting in 2025?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT `Destination operator`, MEASURE(`Voluntary disconnections`) AS lines FROM ontology_demo.customers.mv_churn WHERE `Year` = 2025 AND `Disconnection reason` = 'PORT_OUT' AND `Destination operator` IS NOT NULL GROUP BY ALL ORDER BY lines DESC LIMIT 1"
+     }
+    ]
+   },
+   {
+    "id": "3f975a57b69252068cacd5275d73d77a",
+    "question": "What was the ARPU for Fiber in 2025?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT MEASURE(`ARPU`) AS arpu FROM ontology_demo.finance.mv_revenue WHERE `Year` = 2025 AND `Line type` = 'Fiber'"
+     }
+    ]
+   },
+   {
+    "id": "34b4bf3749ac5c62865e1fafc8416773",
+    "question": "What was Viewo Telecom's ARPU in 2024?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT MEASURE(`ARPU`) AS arpu FROM ontology_demo.finance.mv_revenue WHERE `Year` = 2024"
+     }
+    ]
+   },
+   {
+    "id": "15311ae41f8856848a688a6370137461",
+    "question": "What was Viewo Telecom's NPS in 2025?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT MEASURE(`NPS`) AS nps FROM ontology_demo.customers.mv_nps WHERE `Year` = 2025"
+     }
+    ]
+   }
+  ]
+ }
+}

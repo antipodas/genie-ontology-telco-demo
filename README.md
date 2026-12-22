@@ -66,7 +66,8 @@ When modeled and learned knowledge disagree (the deprecated Marketing notebook s
 │   ├── ontology_mcp_demo.py        Unity Ontology from an external agent (MCP)
 │   ├── build_graph.py / build_kg_snapshot.py   Snapshots for the app
 │   └── show_benchmarks.sh / demo_questions.sh / use_workspace.sh
-├── docs/ontology-manager.md        Demo walkthrough in Ontology Manager
+├── docs/walkthrough-for-beginners.md   What you see and how to explain it, with screenshots
+├── docs/ontology-manager.md        Demo script in Ontology Manager, step by step
 ├── docs/import/                    Document for the "Import knowledge" step
 ├── genie/agent_*.json              Definitions of agents A, A2, B and C (Genie Agents API format)
 ├── dashboard/dashboard.json        Serialized AI/BI dashboard
@@ -105,7 +106,18 @@ It prints the links at the end, including Ontology Manager. Expect 20 to 30 minu
 
 ### Results
 
-<!-- RESULTS -->
+Measured on an Azure Databricks workspace on 22 December 2026, deployed from scratch with `deploy.sh`. Every agent answers the same questions; the Genie benchmark judge compares each answer with the expected SQL result.
+
+| Agent | What it sees | Correct |
+|---|---|---|
+| A · Baseline | Raw tables only | **0 / 15** |
+| A2 · Rules as text | Raw tables plus every business rule written as instructions | **11 / 15** |
+| B · Finance and Customers | Certified metric views | **15 / 15** |
+| C · Network | Network metric view, keys and the knowledge graph | **10 / 10** |
+
+Writing the rules down gets you most of the way. Making them the certified definition gets you the rest, and it is the same number in every dashboard and agent.
+
+Genie One, which sees the whole ontology, answered the trap questions with the official definitions and cited its sources: ARPU 2024 €28.62 from the certified metric view, monthly churn 2025 0.65 % with the Churn page, 2024 billing €21.16 M net of VAT from the official source (not the deprecated SAP extract), NPS as promoters minus detractors with the NPS page. The one rule that only exists in a notebook (the 2024 planning rate of the CNMC levy) is not answered until Unity Ontology has learned it from the notebook, which runs in the background; publishing it as a page with Import knowledge makes it available right away. Example answers are saved by `scripts/demo_questions.sh` in `evidence/`.
 
 **Domains are account-level objects**, and an account has a limit of 300. Before creating anything, `setup_governance.py` counts the domains in the account. If there is no room for the four demo domains it skips domains and pages, says so, and carries on with everything else, so the run never hangs. `cleanup.sh` deletes only the objects whose names start with `Unity Ontology Demo`.
 
@@ -123,7 +135,11 @@ python3 scripts/build_graph.py --profile <profile>    # Refresh the explorer sna
 
 ## Demo walkthrough
 
-See [docs/ontology-manager.md](docs/ontology-manager.md): the domain view, pages, learned knowledge and the conflict with the deprecated notebook, health metrics, the review queue, Import knowledge and the MCP step.
+New to Databricks? Start with [docs/walkthrough-for-beginners.md](docs/walkthrough-for-beginners.md): the concepts in plain English and what you see on each screen.
+
+![Ontology Manager showing the demo domain](docs/img/01-ontology-manager-domain.png)
+
+For the full demo script see [docs/ontology-manager.md](docs/ontology-manager.md): the domain view, pages, learned knowledge and the conflict with the deprecated notebook, health metrics, the review queue, Import knowledge and the MCP step.
 
 ## Run the Ontology Explorer locally
 

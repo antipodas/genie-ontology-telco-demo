@@ -34,19 +34,19 @@ Point out where each piece of context lives (all of it in Unity Catalog):
 
 ## 3. The naming trap (2 minutes)
 
-In Catalog, open `ontology_demo.legacy.sap_bw_billing`: it calls the same things `cust_ref`, `line_ref`, `gross_amount` and `period` (text, yyyyMM), includes VAT and duplicates a month. It is tagged **deprecated**, its column comments say what each column is equivalent to, and the page **Official billing source** points to `finance.fact_monthly_billing`. Ask Genie One *How much did Viewo Telecom bill in 2024?*: it uses the certified source, net of VAT.
+In Catalog, open `ontology_demo.legacy.sap_bw_billing`: it calls the same things `cust_ref`, `line_ref`, `gross_amount` and `period` (text, yyyyMM), includes VAT and duplicates a month. It is tagged **deprecated**, its column comments say what each column is equivalent to, and the page **Official billing source** points to `finance.fact_monthly_billing`. Ask Genie One *How much did Viewo Telecom bill in 2024?*: it answers €21.16 M net of VAT from the certified `Total revenue` measure.
 
 ## 4. Learned knowledge and the conflict (3 minutes)
 
-Nobody modeled the 2024 planning rate for the Audiovisual Fund levy: it only exists in the Finance notebook. Unity Ontology learns it from the notebook, the saved queries and the dashboard as **ontology snippets** (Admin → Databricks sources shows the last ingestion).
+Nobody modeled the 2024 planning rate of the CNMC general operator levy: it only exists in the Finance notebook. Unity Ontology learns rules like this one from notebooks, saved queries and dashboards as **ontology snippets** (Admin → Databricks sources shows the last ingestion). Ingestion runs in the background and can take until the next day for brand-new assets, so deploy the day before the demo.
 
-Ask Genie One: *What Audiovisual Fund contribution did Finance plan for 2024, and how much is it in euros?* The answer cites the snippet learned from the notebook.
+Ask Genie One: *What planning rate did Viewo Telecom's Finance team use for the CNMC general operator levy in 2024?* Once the snippet exists, the answer (0.08 %) cites it. Right after a fresh deploy Genie One says it cannot find the rate: that is the gap step 5 closes.
 
-The deprecated Marketing draft notebook still uses an older churn definition (all disconnections). Ask *What was the monthly churn rate in 2025?*: Genie One uses the certified `Churn rate` (voluntary disconnections only), because modeled knowledge and certified assets rank above learned knowledge.
+The deprecated Marketing draft notebook still uses an older churn definition (all disconnections). Ask *What was Viewo Telecom's average monthly churn rate in 2025?*: Genie One reads the certified `mv_churn` metric view and the Churn page and answers 0.65 % (voluntary disconnections only), because modeled knowledge and certified assets rank above learned knowledge.
 
 ## 5. From learned to modeled: Import knowledge (2 minutes)
 
-Click **Import** in Ontology Manager and import [docs/import/levy_planning_rates.md](import/levy_planning_rates.md) into the **Finance** domain. Review the draft page and publish it. The planning rates are now modeled knowledge, with an owner, instead of a rule hidden in a notebook.
+Click **Import** in Ontology Manager and import [docs/import/levy_planning_rates.md](import/levy_planning_rates.md) into the **Finance** domain. Review the draft page and publish it. The planning rates are now modeled knowledge, with an owner, instead of a rule hidden in a notebook. Ask the CNMC question again a few minutes later. (Without the UI: `python3 scripts/setup_governance.py --profile <profile> --page-levies` publishes the same page.)
 
 Avoid **Ask Genie Code** for destructive changes during a live demo: it applies changes without confirmation and they cannot be undone.
 

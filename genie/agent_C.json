@@ -1,0 +1,259 @@
+{
+ "config": {
+  "sample_questions": [
+   {
+    "id": "10040126ab8754dd9e5692ce8f42fd9c",
+    "question": "What was network availability by region in 2025?"
+   },
+   {
+    "id": "80895f8cd81d5149943a47108f812a41",
+    "question": "What are the main causes of unplanned outages?"
+   },
+   {
+    "id": "99b32420c74257e6a312dbdf4a1187ad",
+    "question": "How many critical incidents were there by province in 2025?"
+   },
+   {
+    "id": "e8db8ebd5ee65d8394ea40b62ab2e589",
+    "question": "Which Enterprise customers were affected by incident INC-003662?"
+   }
+  ]
+ },
+ "resources": {
+  "tables": [
+   {
+    "identifier": "ontology_demo.graph.v_critical_incident_impact",
+    "column_configs": [
+     {
+      "column": "cause",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column": "province",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     }
+    ]
+   },
+   {
+    "identifier": "ontology_demo.network.dim_cell",
+    "column_configs": [
+     {
+      "column": "province",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column": "site_type",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column": "technology",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     }
+    ]
+   },
+   {
+    "identifier": "ontology_demo.network.fact_network_incidents",
+    "column_configs": [
+     {
+      "column": "cause",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column": "incident_type",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column": "is_planned_maintenance",
+      "description": "TRUE = agreed maintenance window. Does not penalise availability and is not counted as a critical incident."
+     }
+    ]
+   },
+   {
+    "identifier": "ontology_demo.network.mv_network_availability",
+    "column_configs": [
+     {
+      "column": "Province",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column": "Region",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     },
+     {
+      "column": "Technology",
+      "enable_format_assistance": true,
+      "enable_entity_matching": true
+     }
+    ]
+   }
+  ],
+  "sql_functions": [
+   {
+    "id": "e66ea1a003c35cc49b95a994497012a9",
+    "identifier": "ontology_demo.graph.incident_impact"
+   }
+  ]
+ },
+ "instructions": {
+  "text_instruction": {
+   "id": "d1c268515b5e5f8dbb824c57b4f29c5f",
+   "content": "## BUSINESS IMPACT OF AN INCIDENT (knowledge graph)\n- To find WHICH CUSTOMERS an incident affects, use the function ontology_demo.graph.incident_impact(incident_id): it traverses Incident -> Cell <- Line <- Customer.\n- If they ask about a segment (e.g. Enterprise), filter by segment in SQL and compute the totals (count, sum) in SQL; do not count them by hand in the text.\n- The incident's 'affected_customers' is the network's estimate; the customers identified by the graph are the holders of lines served by the cell.\n- Answer in English."
+  },
+  "example_question_sqls": [
+   {
+    "id": "492c8d713ebc5934ad1368111c0a1485",
+    "question": "Which critical incidents in 2025 affected the most Enterprise customers?",
+    "sql": "SELECT incident_id, province, technology, start_time, enterprise_customers, enterprise_monthly_revenue_eur FROM ontology_demo.graph.v_critical_incident_impact WHERE year(start_time) = 2025 ORDER BY enterprise_customers DESC, enterprise_monthly_revenue_eur DESC LIMIT 10",
+    "usage_guidance": "Pattern: ranking of critical incidents by impact in the graph."
+   },
+   {
+    "id": "c8118550f38b5c5fa57b4b593b65e190",
+    "question": "Which Enterprise customers were affected by incident INC-003662 and how much revenue do they represent?",
+    "sql": "SELECT customer_id, affected_lines, monthly_service_revenue_eur, count(*) OVER () AS total_enterprise_customers, sum(monthly_service_revenue_eur) OVER () AS total_enterprise_monthly_revenue_eur FROM ontology_demo.graph.incident_impact('INC-003662') WHERE segment = 'Enterprise' ORDER BY monthly_service_revenue_eur DESC",
+    "usage_guidance": "Pattern: impact of one incident on a segment, with totals computed in SQL."
+   }
+  ],
+  "join_specs": [
+   {
+    "id": "bf9e1d4a3cd85300b44321e9fd394f3d",
+    "left": {
+     "identifier": "ontology_demo.network.fact_network_incidents",
+     "alias": "fact_network_incidents"
+    },
+    "right": {
+     "identifier": "ontology_demo.network.dim_cell",
+     "alias": "dim_cell"
+    },
+    "sql": "`fact_network_incidents`.`cell_id` = `dim_cell`.`cell_id`",
+    "relationship_type": "GENIE_AGENT_JOIN_RELATIONSHIP_TYPE_MANY_TO_ONE"
+   }
+  ],
+  "sql_snippets": {
+   "filters": [
+    {
+     "id": "9b6d9fcfcb0955a5910f19525d20ba1c",
+     "display_name": "Critical incident",
+     "sql": "NOT fact_network_incidents.is_planned_maintenance AND (fact_network_incidents.affected_customers >= 1000 OR fact_network_incidents.duration_min > 240)",
+     "synonyms": [
+      "critical incidents",
+      "major incidents",
+      "outage crisis"
+     ]
+    }
+   ]
+  }
+ },
+ "benchmarks": {
+  "questions": [
+   {
+    "id": "b80f85939ef054a380f4b38cef3571e8",
+    "question": "Which province had the most critical incidents in 2025?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT c.province, count(*) AS critical FROM ontology_demo.network.fact_network_incidents i JOIN ontology_demo.network.dim_cell c USING (cell_id) WHERE year(i.start_time) = 2025 AND NOT i.is_planned_maintenance AND (i.affected_customers >= 1000 OR i.duration_min > 240) GROUP BY ALL ORDER BY critical DESC LIMIT 1"
+     }
+    ]
+   },
+   {
+    "id": "b0eff22603cb5c6aa9f3268874b08624",
+    "question": "How many planned maintenance incidents were there in 2025?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT count(*) AS planned FROM ontology_demo.network.fact_network_incidents WHERE year(start_time) = 2025 AND is_planned_maintenance"
+     }
+    ]
+   },
+   {
+    "id": "99d9066fd8135134831be330fae01eb0",
+    "question": "What was network availability in 2024?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT MEASURE(`Network availability`) AS availability FROM ontology_demo.network.mv_network_availability WHERE `Year` = 2024"
+     }
+    ]
+   },
+   {
+    "id": "8d3936ad143251ccb8225b88352de58c",
+    "question": "What was the most frequent cause of critical incidents in 2025?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT cause, count(*) AS critical FROM ontology_demo.network.fact_network_incidents WHERE year(start_time) = 2025 AND NOT is_planned_maintenance AND (affected_customers >= 1000 OR duration_min > 240) GROUP BY ALL ORDER BY critical DESC LIMIT 1"
+     }
+    ]
+   },
+   {
+    "id": "6ac1c1850e9e5faab3f6cbd00cd31363",
+    "question": "How many minutes of unplanned outage were there in 2025?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT sum(duration_min) AS minutes FROM ontology_demo.network.fact_network_incidents WHERE year(start_time) = 2025 AND incident_type = 'FULL_OUTAGE' AND NOT is_planned_maintenance"
+     }
+    ]
+   },
+   {
+    "id": "4b1f01cee852588580a32c59b44a60c5",
+    "question": "How many critical incidents were there in 2025?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT count(*) AS critical FROM ontology_demo.network.fact_network_incidents WHERE year(start_time) = 2025 AND NOT is_planned_maintenance AND (affected_customers >= 1000 OR duration_min > 240)"
+     }
+    ]
+   },
+   {
+    "id": "497016a9e031588c948d86b60302f473",
+    "question": "What was network availability in 2025?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT MEASURE(`Network availability`) AS availability FROM ontology_demo.network.mv_network_availability WHERE `Year` = 2025"
+     }
+    ]
+   },
+   {
+    "id": "450b5ba8ddcd55529b9340f75a914545",
+    "question": "Which region had the worst network availability in 2025?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT `Region`, MEASURE(`Network availability`) AS availability FROM ontology_demo.network.mv_network_availability WHERE `Year` = 2025 GROUP BY ALL ORDER BY availability ASC LIMIT 1"
+     }
+    ]
+   },
+   {
+    "id": "3f0eaa65cd505e338526a3e872823a23",
+    "question": "Which technology had the worst availability in 2025?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT `Technology`, MEASURE(`Network availability`) AS availability FROM ontology_demo.network.mv_network_availability WHERE `Year` = 2025 GROUP BY ALL ORDER BY availability ASC LIMIT 1"
+     }
+    ]
+   },
+   {
+    "id": "030c966fafb659d79164509fef16029b",
+    "question": "How many 5G cells (NSA and SA) does the network have?",
+    "answer": [
+     {
+      "format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_SQL",
+      "content": "SELECT count(*) AS cells FROM ontology_demo.network.dim_cell WHERE technology IN ('5G NSA', '5G SA')"
+     }
+    ]
+   }
+  ]
+ }
+}
