@@ -1,7 +1,7 @@
 -- =====================================================================
 -- 04 · CONOCIMIENTO MODELADO: Metric Views (KPIs certificados)
 -- Una metric view = definición ÚNICA y gobernada de un KPI en Unity Catalog.
--- Genie Ontology las trata como fuente de verdad (más autoridad que lo aprendido).
+-- Unity Ontology las trata como fuente de verdad (más autoridad que lo aprendido).
 -- =====================================================================
 
 -- Tabla gold auxiliar: minutos disponibles y minutos de corte por día/provincia/tecnología

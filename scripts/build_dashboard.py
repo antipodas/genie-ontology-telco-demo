@@ -85,7 +85,7 @@ def table(name, title, ds, cols, x, y, w=6, h=5):
 
 
 layout = [
-    text("titulo", ["# Genie Ontology Demo · Cuadro de Mando de Dirección\n"], 0, 0, 12, 1),
+    text("titulo", ["# Unity Ontology Demo · Cuadro de Mando de Dirección\n"], 0, 0, 12, 1),
     text("subtitulo", ["KPIs **oficiales** calculados sobre las metric views certificadas de Unity Catalog. ",
                        "Ejercicio = año natural. Excluye cuentas internas (TST-) y, en ARPU y churn, las líneas M2M/IoT."], 0, 1, 12, 1),
     counter("kpi-arpu", "ARPU 2025 (€/línea/mes)", "arpu", EUR, 0, 2),

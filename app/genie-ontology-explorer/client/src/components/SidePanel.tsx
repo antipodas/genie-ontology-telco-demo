@@ -38,7 +38,7 @@ export function SidePanel({ graph, index, selection, onSelectDomain, onSelectNod
         {node && (
           <span className="flex min-w-0 items-center gap-1">
             <ChevronRight className="h-3.5 w-3.5 opacity-60" />
-            <span className="truncate font-medium text-[color:var(--vt-ink)]">{node.name.replace('Genie Ontology Demo · ', '')}</span>
+            <span className="truncate font-medium text-[color:var(--vt-ink)]">{node.name.replace('Unity Ontology Demo · ', '')}</span>
           </span>
         )}
       </div>
@@ -85,7 +85,7 @@ function NodeRow({ n, onClick, meta }: { n: GraphNode; onClick: () => void; meta
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2">
           <span className={`truncate text-[13px] font-medium text-[color:var(--vt-ink)] ${cert === 'deprecated' ? 'line-through decoration-[#E5484D]/60' : ''}`}>
-            {n.name.replace('Genie Ontology Demo · ', '')}
+            {n.name.replace('Unity Ontology Demo · ', '')}
           </span>
           <CertBadge cert={cert} />
         </span>
@@ -263,7 +263,7 @@ function NodeDetail({ node, graph, index, onSelectNode }: { node: GraphNode; gra
             )}
           </div>
           <h2 className="mt-1 break-words text-[20px] font-semibold leading-snug tracking-[-0.01em] text-[color:var(--vt-navy)]">
-            {node.name.replace('Genie Ontology Demo · ', '')}
+            {node.name.replace('Unity Ontology Demo · ', '')}
           </h2>
           {!isPage(node) && node.full_name && <p className="mt-1 break-all font-mono text-[11.5px] text-[color:var(--vt-slate)]">{node.full_name}</p>}
         </div>
@@ -356,7 +356,7 @@ function RelRow({ n, label, icon, onClick }: { n: GraphNode; label: string; icon
     <button type="button" onClick={onClick} className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-[color:var(--vt-blue-50)]">
       <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg" style={{ background: `${c}14`, color: c }}><Icon className="h-3.5 w-3.5" /></span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[13px] font-medium text-[color:var(--vt-ink)]">{n.name.replace('Genie Ontology Demo · ', '')}</span>
+        <span className="block truncate text-[13px] font-medium text-[color:var(--vt-ink)]">{n.name.replace('Unity Ontology Demo · ', '')}</span>
         <span className="block text-[11px] text-[color:var(--vt-slate)]">{TYPE_LABEL[n.type]} · {label}</span>
       </span>
       <Dir className="h-3.5 w-3.5 text-[color:var(--vt-slate)]" />

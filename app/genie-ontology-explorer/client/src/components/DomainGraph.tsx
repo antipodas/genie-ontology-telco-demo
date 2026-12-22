@@ -219,7 +219,7 @@ function NodeGlyph({ p, delay, selected, dim, onHover, onClick, color }: {
   const Icon = TYPE_ICON[node.type];
   const cert = node.type === 'page' ? 'page' : node.certification;
   const deprecated = cert === 'deprecated';
-  const label = node.type === 'notebook' && 'title' in node && node.title ? node.title.replace('Genie Ontology Demo · ', '') : node.name.replace('Genie Ontology Demo · ', '');
+  const label = node.type === 'notebook' && 'title' in node && node.title ? node.title.replace('Unity Ontology Demo · ', '') : node.name.replace('Unity Ontology Demo · ', '');
   return (
     <g
       className="cursor-pointer vt-node"

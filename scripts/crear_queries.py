@@ -9,10 +9,10 @@ import json
 
 from databricks.sdk import WorkspaceClient
 
-PARENT = "/Workspace/Shared/Ontology Demo - Genie Ontology/Queries"
+PARENT = "/Workspace/Shared/Ontology Demo - Unity Ontology/Queries"
 
 QUERIES = [
-    ("Genie Ontology Demo · ARPU oficial por año (Finanzas)",
+    ("Unity Ontology Demo · ARPU oficial por año (Finanzas)",
      "ARPU oficial de Finanzas: ingresos de servicio / líneas facturadas, sin M2M/IoT ni cuentas internas TST-.",
      """-- ARPU OFICIAL (Dirección Financiera)
 -- Ingresos de servicio = CUOTA_SERVICIO + CONSUMO_ADICIONAL + ROAMING (sin terminales, altas ni penalizaciones)
@@ -21,7 +21,7 @@ SELECT `Año`, MEASURE(`ARPU`) AS arpu_eur
 FROM ontology_demo.finanzas.mv_ingresos
 GROUP BY ALL
 ORDER BY 1"""),
-    ("Genie Ontology Demo · Churn voluntario mensual (Comercial)",
+    ("Unity Ontology Demo · Churn voluntario mensual (Comercial)",
      "Churn oficial = bajas voluntarias (portabilidad + baja voluntaria) / parque inicio de mes. Impago no es churn.",
      """-- CHURN OFICIAL (Dirección Comercial): solo PORTABILIDAD_SALIENTE y BAJA_VOLUNTARIA
 -- IMPAGO = churn involuntario (aparte). MIGRACION_PREPAGO_POSTPAGO y CAMBIO_TITULAR no son churn.
@@ -29,7 +29,7 @@ SELECT `Mes`, MEASURE(`Tasa de churn`) AS churn, MEASURE(`Bajas voluntarias`) AS
 FROM ontology_demo.clientes.mv_churn
 GROUP BY ALL
 ORDER BY 1"""),
-    ("Genie Ontology Demo · Aportación Fondo Audiovisual por ejercicio (tipos de planificación)",
+    ("Unity Ontology Demo · Aportación Fondo Audiovisual por ejercicio (tipos de planificación)",
      "Tipos de planificación de Finanzas: 2024 0,90%, 2025 1,20%, 2026 1,50%. La tabla de tasas solo tiene el vigente.",
      """-- Tipos de PLANIFICACIÓN de la aportación al Fondo Audiovisual (Finanzas)
 -- 2024 = 0,90 % | 2025 = 1,20 % | 2026 = 1,50 %
@@ -41,19 +41,19 @@ SELECT `Año`,
 FROM ontology_demo.finanzas.mv_ingresos
 GROUP BY ALL
 ORDER BY 1"""),
-    ("Genie Ontology Demo · NPS por canal (Experiencia de cliente)",
+    ("Unity Ontology Demo · NPS por canal (Experiencia de cliente)",
      "NPS = % promotores (9-10) - % detractores (0-6). No es la media.",
      """SELECT `Año`, `Canal de encuesta`, MEASURE(`NPS`) AS nps, MEASURE(`Encuestas`) AS encuestas
 FROM ontology_demo.clientes.mv_nps
 GROUP BY ALL
 ORDER BY 1, 3 DESC"""),
-    ("Genie Ontology Demo · Disponibilidad de red mensual (NOC)",
+    ("Unity Ontology Demo · Disponibilidad de red mensual (NOC)",
      "Disponibilidad = 1 - minutos de corte total NO programado / minutos-celda. Mantenimiento programado no penaliza.",
      """SELECT `Mes`, MEASURE(`Disponibilidad de red`) AS disponibilidad, MEASURE(`Minutos de corte no programado`) AS min_corte
 FROM ontology_demo.red.mv_disponibilidad_red
 GROUP BY ALL
 ORDER BY 1"""),
-    ("Genie Ontology Demo · Incidencias críticas por provincia (NOC)",
+    ("Unity Ontology Demo · Incidencias críticas por provincia (NOC)",
      "Incidencia crítica = no programada y (clientes_afectados >= 1000 o duración > 240 min).",
      """-- Incidencia CRÍTICA = NO mantenimiento programado Y (clientes_afectados >= 1000 O duracion_min > 240)
 SELECT c.provincia, year(i.fecha_hora_inicio) AS anio,

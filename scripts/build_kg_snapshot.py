@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Instantánea del KNOWLEDGE GRAPH DE INSTANCIAS para la vista "Grafo de instancias"
-de la app "Genie Ontology Demo · Ontology Explorer".
+de la app "Unity Ontology Demo · Ontology Explorer".
 
 Lee de ontology_demo.grafo (sql/05_grafo_conocimiento.sql):
   - las incidencias CRÍTICAS de 2025 con más impacto (regla de la Ontology),
@@ -151,7 +151,7 @@ def main():
         "size": {r["k"]: int(r["n"]) for r in sizes},
         "totals_2025": {"incidencias_criticas": int(totals["incidencias"]), "clientes_gran_empresa": int(totals["clientes_ge"] or 0),
                         "ingresos_servicio_mes_eur": float(totals["ingresos"] or 0)},
-        "rule": {"page": "Incidencia crítica (Genie Ontology Demo)",
+        "rule": {"page": "Incidencia crítica (Unity Ontology Demo)",
                  "text": "No programada y (≥ 1.000 clientes afectados o duración > 4 h)"},
         "links": {"schema": f"{host}/explore/data/ontology_demo/grafo",
                   "function": f"{host}/explore/data/functions/ontology_demo/grafo/impacto_incidencia"},

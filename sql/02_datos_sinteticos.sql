@@ -218,7 +218,7 @@ conceptos AS (
             AND months_between(mes, trunc(fecha_activacion, 'MM')) < meses_permanencia AND r2 < 600
 )
 SELECT
-  concat('FAC-', date_format(mes, 'yyyyMM'), '-', substr(linea_id, 5), '-', substr(concepto, 1, 3)) AS factura_linea_id,
+  concat('FAC-', date_format(mes, 'yyyyMM'), '-', substr(linea_id, 5), '-', concepto) AS factura_linea_id,
   mes, linea_id, cliente_id, tipo_linea, concepto, importe_eur,
   CAST(1.50 AS DECIMAL(5,2)) AS tasa_audiovisual_pct
 FROM conceptos;

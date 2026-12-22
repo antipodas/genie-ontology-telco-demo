@@ -142,8 +142,8 @@ export function RelationsGraph({ graph, index, selectedId, highlight, onSelectNo
             {cert === 'deprecated' && <circle cx={14} cy={-14} r={5.5} fill={BRAND.deprecated} stroke="#fff" strokeWidth={1.6} />}
             {showLabel && (
               <g pointerEvents="none">
-                <text y={34} textAnchor="middle" className="vt-node-label vt-label-halo">{n.node.name.replace('Genie Ontology Demo · ', '').slice(0, 30)}</text>
-                <text y={34} textAnchor="middle" className="vt-node-label">{n.node.name.replace('Genie Ontology Demo · ', '').slice(0, 30)}</text>
+                <text y={34} textAnchor="middle" className="vt-node-label vt-label-halo">{n.node.name.replace('Unity Ontology Demo · ', '').slice(0, 30)}</text>
+                <text y={34} textAnchor="middle" className="vt-node-label">{n.node.name.replace('Unity Ontology Demo · ', '').slice(0, 30)}</text>
                 <text y={47} textAnchor="middle" className="vt-node-type">{TYPE_LABEL[n.node.type]}</text>
               </g>
             )}

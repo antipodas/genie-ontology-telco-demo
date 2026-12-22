@@ -1,15 +1,22 @@
 #!/usr/bin/env python3
 """
-Crea (o actualiza) 3 Genie Agents (antes "Genie Spaces") para la demo:
+Crea (o actualiza) 4 Genie Agents (antes "Genie Spaces") para la demo:
 
-  A) "Genie Ontology Demo · A · Baseline (solo tablas)"   -> tablas crudas, CERO contexto. Es "lo que haría cualquier agente".
-  B) "Genie Ontology Demo · B · Finanzas y Clientes"       -> curado: metric views certificadas, sinónimos, ejemplos, benchmarks.
-  C) "Genie Ontology Demo · C · Red"                       -> curado para el dominio Red (un agente por dominio).
+  A)  "Unity Ontology Demo · A · Baseline"        -> tablas crudas, CERO contexto. Es "lo que haría cualquier agente".
+  A2) "Unity Ontology Demo · A2 · Reglas en texto" -> mismas tablas crudas + las reglas de negocio escritas como instrucciones.
+  B)  "Unity Ontology Demo · B · Finanzas y Clientes" -> curado: metric views certificadas, sinónimos, ejemplos.
+  C)  "Unity Ontology Demo · C · Red"              -> curado para el dominio Red (un agente por dominio).
 
-A y B comparten EXACTAMENTE los mismos benchmarks -> comparamos su % de acierto.
+A, A2 y B comparten EXACTAMENTE los mismos benchmarks -> comparamos su % de acierto
+(cuánto aporta cada capa: nada, reglas en texto, definición certificada).
 
-Uso: python3 scripts/crear_genie_agents.py --profile <perfil>
-Guarda los IDs en genie/space_ids.json
+Usa la API de Genie Agents (/api/2.0/genie/agents, con `definition` estructurado).
+Las specs se escriben en el formato v2 de serialized_space y to_definition() las
+convierte; la conversión está comprobada contra la que hace el propio servicio.
+Con --legacy-api usa la API antigua (/api/2.0/genie/spaces + serialized_space).
+
+Uso: python3 scripts/crear_genie_agents.py --profile <perfil> [--legacy-api]
+Guarda los IDs en genie/space_ids.json y las definiciones en genie/agent_<X>.json
 """
 import argparse
 import json
@@ -18,7 +25,7 @@ import uuid
 
 from databricks.sdk import WorkspaceClient
 
-PARENT = "/Workspace/Shared/Ontology Demo - Genie Ontology/Genie Agents"
+PARENT = "/Workspace/Shared/Ontology Demo - Unity Ontology/Genie Agents"
 NS = uuid.UUID("6f1c6a1e-0000-4000-8000-0000000ab001")
 
 
@@ -67,6 +74,20 @@ BENCH_RED = [
      "SELECT `Comunidad autónoma`, MEASURE(`Disponibilidad de red`) AS disponibilidad FROM ontology_demo.red.mv_disponibilidad_red WHERE `Año` = 2025 GROUP BY ALL ORDER BY disponibilidad ASC LIMIT 1"),
     ("¿Cuántas incidencias críticas hubo en 2025?",
      "SELECT count(*) AS criticas FROM ontology_demo.red.fact_incidencias_red WHERE year(fecha_hora_inicio) = 2025 AND NOT es_mantenimiento_programado AND (clientes_afectados >= 1000 OR duracion_min > 240)"),
+    ("¿Cuál fue la disponibilidad de red en 2024?",
+     "SELECT MEASURE(`Disponibilidad de red`) AS disponibilidad FROM ontology_demo.red.mv_disponibilidad_red WHERE `Año` = 2024"),
+    ("¿Qué tecnología tuvo peor disponibilidad en 2025?",
+     "SELECT `Tecnología`, MEASURE(`Disponibilidad de red`) AS disponibilidad FROM ontology_demo.red.mv_disponibilidad_red WHERE `Año` = 2025 GROUP BY ALL ORDER BY disponibilidad ASC LIMIT 1"),
+    ("¿Qué provincia tuvo más incidencias críticas en 2025?",
+     "SELECT c.provincia, count(*) AS criticas FROM ontology_demo.red.fact_incidencias_red i JOIN ontology_demo.red.dim_celda c USING (celda_id) WHERE year(i.fecha_hora_inicio) = 2025 AND NOT i.es_mantenimiento_programado AND (i.clientes_afectados >= 1000 OR i.duracion_min > 240) GROUP BY ALL ORDER BY criticas DESC LIMIT 1"),
+    ("¿Cuál fue la causa más frecuente de las incidencias críticas en 2025?",
+     "SELECT causa, count(*) AS criticas FROM ontology_demo.red.fact_incidencias_red WHERE year(fecha_hora_inicio) = 2025 AND NOT es_mantenimiento_programado AND (clientes_afectados >= 1000 OR duracion_min > 240) GROUP BY ALL ORDER BY criticas DESC LIMIT 1"),
+    ("¿Cuántos minutos de corte no programado hubo en 2025?",
+     "SELECT sum(duracion_min) AS minutos FROM ontology_demo.red.fact_incidencias_red WHERE year(fecha_hora_inicio) = 2025 AND tipo_incidencia = 'CORTE_TOTAL' AND NOT es_mantenimiento_programado"),
+    ("¿Cuántas incidencias de mantenimiento programado hubo en 2025?",
+     "SELECT count(*) AS programadas FROM ontology_demo.red.fact_incidencias_red WHERE year(fecha_hora_inicio) = 2025 AND es_mantenimiento_programado"),
+    ("¿Cuántas celdas 5G tiene la red?",
+     "SELECT count(*) AS celdas FROM ontology_demo.red.dim_celda WHERE tecnologia = '5G'"),
 ]
 
 
@@ -99,7 +120,7 @@ def space_baseline():
               "ontology_demo.clientes.fact_parque_mensual", "ontology_demo.finanzas.fact_facturacion_mensual",
               "ontology_demo.finanzas.ref_tasas_regulatorias", "ontology_demo.legacy.facturacion_sap_bw"]
     return {
-        "title": "Genie Ontology Demo · A · Baseline (solo tablas, sin contexto)",
+        "title": "Unity Ontology Demo · A · Baseline (solo tablas, sin contexto)",
         "description": "LÍNEA BASE de la demo: tablas crudas de Viewo Telecom SIN metric views, sin instrucciones, sin ejemplos ni sinónimos. Sirve para comparar con el agente curado.",
         "serialized": {
             "version": 2,
@@ -110,8 +131,38 @@ def space_baseline():
     }
 
 
+# ---------------------------------------------------------------- A2) reglas en texto
+# Mismas tablas crudas que A, pero con las reglas de negocio escritas como instrucciones
+# (lo que la mayoría de equipos hace primero). Sin metric views ni SQL de ejemplo.
+# Responde a "¿no basta con documentar las reglas?": mide cuánto aporta el texto
+# frente a la definición certificada (B).
+TEXT_A2 = """## REGLAS DE NEGOCIO DE VIEWO TELECOM (definiciones oficiales)
+- Ejercicio = año natural. 1T25 = enero-marzo 2025, 2T25 = abril-junio 2025, etc.
+- Cuentas internas: clientes con segmento 'Interno' (cliente_id empieza por TST-). Se excluyen de TODOS los KPIs.
+- Ingresos de servicio = conceptos CUOTA_SERVICIO, CONSUMO_ADICIONAL y ROAMING. No incluyen VENTA_TERMINAL, CUOTA_ALTA ni PENALIZACION_PERMANENCIA. Importes sin IVA.
+- Ingresos totales = todos los conceptos de fact_facturacion_mensual, sin IVA.
+- ARPU = ingresos de servicio sin líneas M2M/IoT / número de líneas facturadas por mes (distintas linea_id por mes, sin M2M/IoT). Para un año, media ponderada mensual.
+- Churn oficial mensual = bajas voluntarias (PORTABILIDAD_SALIENTE + BAJA_VOLUNTARIA) / líneas activas a inicio de mes, sin M2M/IoT ni cuentas internas. IMPAGO, MIGRACION_PREPAGO_POSTPAGO y CAMBIO_TITULAR no son churn.
+- NPS = % promotores (9-10) menos % detractores (0-6), en escala -100 a 100. No es la media.
+- Fondo Audiovisual planificado = ingresos de servicio x 0,90 % (2024), 1,20 % (2025), 1,50 % (2026). ref_tasas_regulatorias solo tiene el tipo vigente.
+- La tabla legacy.facturacion_sap_bw está DEPRECADA (incluye IVA y un mes duplicado). No usarla.
+- Responder en español."""
+
+
+def space_reglas_texto():
+    spec = space_baseline()
+    spec["title"] = "Unity Ontology Demo · A2 · Reglas en texto (sin metric views)"
+    spec["description"] = ("Mismas tablas crudas que A, con las reglas de negocio de Viewo Telecom escritas como instrucciones. "
+                           "Sin metric views ni ejemplos. Mide cuánto aporta documentar en texto frente a certificar la definición.")
+    ser = spec["serialized"]
+    ser["config"]["sample_questions"] = sample_questions(["¿Cuál fue el ARPU en 2024?", "¿Cuál fue el churn mensual en 2025?"], "A2")
+    ser["instructions"] = {"text_instructions": [{"id": hid("A2", "txt"), "content": [TEXT_A2]}]}
+    ser["benchmarks"] = benchmarks(BENCH_FYC, "A2")
+    return spec
+
+
 # ---------------------------------------------------------------- B) curado
-TEXT_FYC = """## PURPOSE
+TEXT_FYC ="""## PURPOSE
 - Responder preguntas de Dirección sobre ingresos, ARPU, churn y NPS de Viewo Telecom (operadora ficticia).
 - Usuarios: Comité de Dirección, Finanzas y Comercial. Responder en español.
 
@@ -167,7 +218,7 @@ def space_fyc():
                          "synonyms": ["tasa audiovisual planificada", "planning rate", "tipo de planificación"]}],
     }
     return {
-        "title": "Genie Ontology Demo · B · Finanzas y Clientes (curado)",
+        "title": "Unity Ontology Demo · B · Finanzas y Clientes (curado)",
         "description": "Agente CURADO de Viewo Telecom para Dirección: ingresos, ARPU, tasas regulatorias, parque, churn y NPS. Usa SOLO metric views certificadas (finanzas.mv_ingresos, clientes.mv_churn, clientes.mv_nps). Ejercicio = año natural.",
         "serialized": {
             "version": 2,
@@ -190,7 +241,7 @@ def space_fyc():
 # ---------------------------------------------------------------- C) red
 def space_red():
     return {
-        "title": "Genie Ontology Demo · C · Red (curado)",
+        "title": "Unity Ontology Demo · C · Red (curado)",
         "description": "Agente CURADO del dominio Red de Viewo Telecom: disponibilidad de red (KPI certificado) e incidencias por celda, provincia y tecnología.",
         "serialized": {
             "version": 2,
@@ -241,10 +292,76 @@ def space_red():
     }
 
 
+# ---------------------------------------------------------------- formato nuevo (Genie Agents API)
+JOIN_RT = "--rt=FROM_RELATIONSHIP_TYPE_"
+
+
+def _one(v):
+    """Las listas de una cadena del formato v2 pasan a ser una sola cadena."""
+    return "\n".join(v) if isinstance(v, list) else v
+
+
+def _cols(ccs):
+    out = []
+    for c in ccs:
+        d = {"column": c["column_name"]}
+        for k, v in c.items():
+            if k != "column_name":
+                d[k] = _one(v) if k == "description" else v
+        out.append(d)
+    return sorted(out, key=lambda x: x["column"])
+
+
+def to_definition(ser: dict) -> dict:
+    """serialized_space v2 -> definition de /api/2.0/genie/agents."""
+    ds, ins = ser.get("data_sources", {}), ser.get("instructions", {})
+    tables = []
+    for t in ds.get("tables", []) + ds.get("metric_views", []):
+        d = {"identifier": t["identifier"]}
+        if t.get("description"):
+            d["description"] = _one(t["description"])
+        if t.get("column_configs"):
+            d["column_configs"] = _cols(t["column_configs"])
+        tables.append(d)
+    resources = {"tables": sorted(tables, key=lambda x: x["identifier"])}
+    if ins.get("sql_functions"):
+        resources["sql_functions"] = sorted(ins["sql_functions"], key=lambda x: (x["id"], x["identifier"]))
+    out_ins = {}
+    if ins.get("text_instructions"):
+        t = ins["text_instructions"][0]
+        out_ins["text_instruction"] = {"id": t["id"], "content": _one(t["content"])}
+    if ins.get("example_question_sqls"):
+        out_ins["example_question_sqls"] = sorted([{k: _one(v) for k, v in e.items()} for e in ins["example_question_sqls"]], key=lambda x: x["id"])
+    if ins.get("join_specs"):
+        js = []
+        for j in ins["join_specs"]:
+            sql = [x for x in j["sql"] if not x.startswith(JOIN_RT)]
+            rt = [x for x in j["sql"] if x.startswith(JOIN_RT)]
+            d = {"id": j["id"], "left": j["left"], "right": j["right"], "sql": "\n".join(sql)}
+            if rt:
+                d["relationship_type"] = "GENIE_AGENT_JOIN_RELATIONSHIP_TYPE_" + rt[0][len(JOIN_RT):].rstrip("-")
+            js.append(d)
+        out_ins["join_specs"] = sorted(js, key=lambda x: x["id"])
+    if ins.get("sql_snippets"):
+        out_ins["sql_snippets"] = {k: sorted([{kk: (_one(vv) if kk == "sql" else vv) for kk, vv in x.items()} for x in v], key=lambda x: x["id"])
+                                   for k, v in ins["sql_snippets"].items()}
+    definition = {"config": {"sample_questions": [{"id": q["id"], "question": _one(q["question"])} for q in ser["config"]["sample_questions"]]},
+                  "resources": resources}
+    if out_ins:
+        definition["instructions"] = out_ins
+    if ser.get("benchmarks"):
+        definition["benchmarks"] = {"questions": sorted([
+            {"id": q["id"], "question": _one(q["question"]),
+             "answer": [{"format": "GENIE_AGENT_BENCHMARK_ANSWER_FORMAT_" + a["format"], "content": _one(a["content"])} for a in q["answer"]]}
+            for q in ser["benchmarks"]["questions"]], key=lambda x: x["id"], reverse=True)}
+    return definition
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--profile", required=True)
     ap.add_argument("--warehouse-id")
+    ap.add_argument("--legacy-api", action="store_true", help="Usar /api/2.0/genie/spaces con serialized_space")
     a = ap.parse_args()
     w = WorkspaceClient(profile=a.profile)
     wh = a.warehouse_id or [x for x in w.warehouses.list()][0].id
@@ -252,18 +369,29 @@ def main():
     os.makedirs("genie", exist_ok=True)
     ids_path = "genie/space_ids.json"
     ids = json.load(open(ids_path)) if os.path.exists(ids_path) else {}
-    for key, spec in (("A", space_baseline()), ("B", space_fyc()), ("C", space_red())):
-        ser = json.dumps(spec["serialized"], ensure_ascii=False)
-        json.dump(spec["serialized"], open(f"genie/space_{key}.json", "w"), ensure_ascii=False, indent=1)
-        body = {"title": spec["title"], "description": spec["description"], "warehouse_id": wh, "serialized_space": ser}
-        if key in ids:
-            w.api_client.do("PATCH", f"/api/2.0/genie/spaces/{ids[key]}", body=body)
-            print(f"actualizado {key}: {spec['title']} ({ids[key]})")
+    specs = (("A", space_baseline()), ("A2", space_reglas_texto()), ("B", space_fyc()), ("C", space_red()))
+    for key, spec in specs:
+        assert len(spec["title"]) <= 63, f"display_name de más de 63 caracteres: {spec['title']}"
+        existed = key in ids
+        if a.legacy_api:
+            ser = json.dumps(spec["serialized"], ensure_ascii=False)
+            body = {"title": spec["title"], "description": spec["description"], "warehouse_id": wh, "serialized_space": ser}
+            if key in ids:
+                w.api_client.do("PATCH", f"/api/2.0/genie/spaces/{ids[key]}", body=body)
+            else:
+                body["parent_path"] = PARENT
+                ids[key] = w.api_client.do("POST", "/api/2.0/genie/spaces", body=body)["space_id"]
         else:
-            body["parent_path"] = PARENT
-            r = w.api_client.do("POST", "/api/2.0/genie/spaces", body=body)
-            ids[key] = r["space_id"]
-            print(f"creado {key}: {spec['title']} ({ids[key]})")
+            definition = to_definition(spec["serialized"])
+            json.dump(definition, open(f"genie/agent_{key}.json", "w"), ensure_ascii=False, indent=1)
+            body = {"display_name": spec["title"], "description": spec["description"], "warehouse_id": wh, "definition": definition}
+            if key in ids:
+                w.api_client.do("PATCH", f"/api/2.0/genie/agents/{ids[key]}",
+                                query={"update_mask": "display_name,description,warehouse_id,definition"}, body=body)
+            else:
+                body["parent_path"] = PARENT
+                ids[key] = w.api_client.do("POST", "/api/2.0/genie/agents", body=body)["name"].split("/", 1)[1]
+        print(f"{'actualizado' if existed else 'creado'} {key}: {spec['title']} ({ids[key]})")
         json.dump(ids, open(ids_path, "w"), indent=1)
     host = w.config.host.rstrip("/")
     for k, v in ids.items():

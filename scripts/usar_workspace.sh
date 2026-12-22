@@ -8,7 +8,7 @@ PROFILE="${1:?perfil}"
 cd "$(dirname "$0")/.."
 WSID=$(databricks metastores current --profile "$PROFILE" -o json | jq -r .workspace_id)
 mkdir -p "genie/ws_$WSID" "dashboard/ws_$WSID"
-for f in space_ids.json eval_run_A.json eval_run_B.json eval_run_C.json; do
+for f in space_ids.json eval_run_A.json eval_run_A2.json eval_run_B.json eval_run_C.json; do
   [ -e "genie/$f" ] && [ ! -L "genie/$f" ] && { echo "✗ genie/$f es un fichero normal: muévelo a genie/ws_<id>/ antes" >&2; exit 1; }
   ln -sfn "ws_$WSID/$f" "genie/$f"
 done

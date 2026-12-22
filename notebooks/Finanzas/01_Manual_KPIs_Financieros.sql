@@ -1,6 +1,6 @@
 -- Databricks notebook source
 -- MAGIC %md
--- MAGIC # Genie Ontology Demo · Manual de KPIs financieros y supuestos de planificación
+-- MAGIC # Unity Ontology Demo · Manual de KPIs financieros y supuestos de planificación
 -- MAGIC **Propietario:** Dirección Financiera · Control de Gestión
 -- MAGIC **Estado:** vigente (revisado en el cierre del ejercicio 2025)  
 -- MAGIC > Demo con **datos sintéticos**: las cifras no son datos reales de Viewo Telecom.

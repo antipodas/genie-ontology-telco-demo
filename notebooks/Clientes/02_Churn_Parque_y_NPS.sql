@@ -1,6 +1,6 @@
 -- Databricks notebook source
 -- MAGIC %md
--- MAGIC # Genie Ontology Demo · Parque, churn y NPS (definiciones oficiales)
+-- MAGIC # Unity Ontology Demo · Parque, churn y NPS (definiciones oficiales)
 -- MAGIC **Propietario:** Dirección Comercial · Customer Intelligence
 -- MAGIC **Uso:** informe mensual de retención para el Comité de Dirección.  
 -- MAGIC > Demo con **datos sintéticos**: las cifras no son datos reales de Viewo Telecom.

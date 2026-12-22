@@ -1,7 +1,7 @@
 -- =====================================================================
 -- 03 · Comentarios TÉCNICOS (lo que tiene cualquier empresa "normal")
 -- Ojo: aquí NO ponemos las reglas de negocio (ARPU, churn, tasas...).
--- Esas viven en notebooks, queries y dashboards -> Genie Ontology las aprende.
+-- Esas viven en notebooks, queries y dashboards -> Unity Ontology las aprende.
 -- =====================================================================
 COMMENT ON TABLE ontology_demo.clientes.dim_cliente IS 'Maestro de clientes de Viewo Telecom (un registro por cliente).';
 ALTER TABLE ontology_demo.clientes.dim_cliente ALTER COLUMN cliente_id COMMENT 'Identificador de cliente. Formato CLI-NNNNNNN (clientes reales) o TST-NNNNNN.';

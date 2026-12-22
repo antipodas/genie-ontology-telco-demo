@@ -1,7 +1,7 @@
 -- =====================================================================
--- 05 · KNOWLEDGE GRAPH DE INSTANCIAS (complemento a Genie Ontology)
+-- 05 · KNOWLEDGE GRAPH DE INSTANCIAS (complemento a Unity Ontology)
 --
--- Genie Ontology = el SIGNIFICADO (qué es "churn", qué es una "incidencia crítica",
+-- Unity Ontology = el SIGNIFICADO (qué es "churn", qué es una "incidencia crítica",
 --                  qué fuente manda). Contexto gobernado para la IA.
 -- Knowledge graph = las INSTANCIAS y sus relaciones (ESTE cliente, ESTA línea,
 --                  ESTA celda, ESTA incidencia). Recorridos de varios saltos.
@@ -13,7 +13,7 @@
 -- =====================================================================
 
 CREATE SCHEMA IF NOT EXISTS ontology_demo.grafo
-COMMENT 'Knowledge graph de INSTANCIAS (property graph: nodos + aristas) construido desde las tablas de Clientes y Red. Complementa a Genie Ontology: la Ontology aporta el significado y las reglas de negocio, el grafo aporta las relaciones entre instancias para recorridos de varios saltos. Exportable a Neo4j. Datos sintéticos.';
+COMMENT 'Knowledge graph de INSTANCIAS (property graph: nodos + aristas) construido desde las tablas de Clientes y Red. Complementa a Unity Ontology: la Ontology aporta el significado y las reglas de negocio, el grafo aporta las relaciones entre instancias para recorridos de varios saltos. Exportable a Neo4j. Datos sintéticos.';
 
 -- ---------------------------------------------------------------------
 -- Relación que faltaba en el modelo relacional: qué celda da servicio a
@@ -79,7 +79,7 @@ SELECT concat('inc:', incidencia_id), 'Incidencia', incidencia_id,
            'clientes_afectados', CAST(clientes_afectados AS STRING),
            'causa', causa,
            'programada', CAST(es_mantenimiento_programado AS STRING),
-           -- regla de negocio de la Ontology (Page "Incidencia crítica (Genie Ontology Demo)")
+           -- regla de negocio de la Ontology (Page "Incidencia crítica (Unity Ontology Demo)")
            'critica', CAST((NOT es_mantenimiento_programado AND (clientes_afectados >= 1000 OR duracion_min > 240)) AS STRING))
 FROM ontology_demo.red.fact_incidencias_red;
 
@@ -198,4 +198,4 @@ LEFT JOIN ing ON ing.incidencia_id = cr.incidencia_id
 GROUP BY ALL;
 
 -- Gobierno: el esquema pertenece al dominio Red (lo heredan sus tablas)
-SET TAG ON SCHEMA ontology_demo.grafo `Viewo Telecom/Red`;
+SET TAG ON SCHEMA ontology_demo.grafo `Unity Ontology Demo/Red`;

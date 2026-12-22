@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Genera la INSTANTÁNEA del grafo de conocimiento de Viewo Telecom para la app
-"Genie Ontology Demo · Ontology Explorer" (desarrollo propio, NO es el Ontology Manager).
+"Unity Ontology Demo · Ontology Explorer" (desarrollo propio, NO es el Ontology Manager).
 
 Lee de las APIs reales del workspace:
   - Domains / subdomains          GET /api/2.0/domains
@@ -35,8 +35,8 @@ from databricks.sdk.service.sql import StatementState
 from databricks.sdk.service.workspace import ExportFormat
 
 CATALOG = "ontology_demo"
-ROOT = "Genie Ontology Demo"
-BASE = "/Workspace/Shared/Ontology Demo - Genie Ontology"
+ROOT = "Unity Ontology Demo"
+BASE = "/Workspace/Shared/Ontology Demo - Unity Ontology"
 OUT = "app/genie-ontology-explorer/client/public/graph.json"
 REF = re.compile(r"\bviewo\.([a-z_]+)\.([a-z_]+)\b")
 # Linaje del pipeline de datos (sql/02 y sql/04): tabla destino <- tablas origen
@@ -174,7 +174,7 @@ def main():
             nid = f"nb:{obj.object_id}"
             assets.append({"id": nid, "type": "notebook", "name": obj.path.split("/")[-1], "title": title, "domain": nb_dom[sub],
                            "certification": tg.get("system.certification_status"),
-                           "description": "Notebook de negocio: fuente de conocimiento APRENDIDO (Genie Ontology extrae snippets de aquí).",
+                           "description": "Notebook de negocio: fuente de conocimiento APRENDIDO (Unity Ontology extrae snippets de aquí).",
                            "url": f"{host}/editor/notebooks/{obj.object_id}{o}"})
             for r_ in refs(src):
                 add_edge(f"uc:{r_}", nid, "documenta")

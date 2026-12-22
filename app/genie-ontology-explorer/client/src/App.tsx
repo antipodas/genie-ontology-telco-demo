@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ArrowLeft, GitFork, Info, Network, Search, ShieldAlert, ShieldCheck, Waypoints, X } from 'lucide-react';
+import { ArrowLeft, ExternalLink, GitFork, Info, Network, Search, ShieldAlert, ShieldCheck, Waypoints, X } from 'lucide-react';
 import {
   Alert, AlertDescription, AlertTitle, Badge, Empty, EmptyDescription, EmptyHeader, EmptyTitle, Input, Skeleton,
   ToggleGroup, ToggleGroupItem, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger,
@@ -84,7 +84,8 @@ function Header({ children }: { children?: ReactNode }) {
           </TooltipTrigger>
           <TooltipContent className="max-w-xs">
             Visor construido para esta demo sobre las APIs de Unity Catalog y Discover (domains, pages, tags de certificación y definiciones de los activos).
-            No es el Ontology Manager de Databricks, que llegará en Beta; no incluye review queue ni métricas de uso.
+            La vista oficial de Unity Ontology es Ontology Manager (Discover → Ontology), con review queue y métricas de uso.
+            Este visor añade la vista de relaciones entre activos y el grafo de instancias.
           </TooltipContent>
         </Tooltip>
       </div>
@@ -210,6 +211,16 @@ function Explorer({ graph }: { graph: Graph }) {
             </ToggleGroupItem>
           )}
         </ToggleGroup>
+        {!graph.workspace.includes('<') && (
+          <a
+            href={`${graph.workspace.replace(/\/$/, '')}/discover/ontology`}
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-1.5 rounded-xl border border-[color:var(--vt-line)] px-3 py-1.5 text-[12.5px] font-medium text-[#0052CC] hover:bg-[#0066FF]/[0.06]"
+          >
+            <ExternalLink className="h-3.5 w-3.5" /> Ontology Manager
+          </a>
+        )}
         <Tooltip>
           <TooltipTrigger asChild>
             <span className="flex cursor-default items-center gap-1.5 text-[12px] text-[color:var(--vt-slate)]">
@@ -309,7 +320,7 @@ function Legend({ view }: { view: View }) {
         <span className="flex items-center gap-1.5"><ShieldAlert className="h-3.5 w-3.5" style={{ color: BRAND.deprecated }} />deprecado</span>
       </div>
       <p className="mt-2 border-t border-[color:var(--vt-line)] pt-2 text-[10.5px] leading-snug text-[color:var(--vt-slate)]/90">
-        Desarrollo propio para la demo, sobre APIs de Unity Catalog y Discover. No es el Ontology Manager de Databricks. Datos sintéticos.
+        Desarrollo propio para la demo, sobre APIs de Unity Catalog y Discover. La vista oficial es Ontology Manager (Discover → Ontology). Datos sintéticos.
       </p>
     </div>
   );

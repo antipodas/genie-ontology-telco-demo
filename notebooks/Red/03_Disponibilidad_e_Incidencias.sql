@@ -1,6 +1,6 @@
 -- Databricks notebook source
 -- MAGIC %md
--- MAGIC # Genie Ontology Demo · Disponibilidad de red e incidencias críticas
+-- MAGIC # Unity Ontology Demo · Disponibilidad de red e incidencias críticas
 -- MAGIC **Propietario:** Dirección de Operaciones de Red (NOC)
 
 -- COMMAND ----------
