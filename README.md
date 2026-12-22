@@ -126,7 +126,8 @@ The explorer reads the static snapshot in `client/public`. Rebuild the snapshot 
 
 ## Notes
 
-- The Ontology Explorer draws the snapshot in `client/public`. With `--skip-domains` (the default in `deploy.sh`), the snapshot has the assets and the incidents but no domains or pages, so the domain layer of the graph is empty. Run `scripts/build_graph.py` again after creating the domains to add them.
+- The committed snapshot in `client/public/graph.json` comes from a full run with domains and pages (4 domains, 31 assets, 8 glossary pages, 59 relations), anonymized with `scripts/anonymize_snapshot.py`. If you deploy with `--skip-domains` (the default in `deploy.sh`) and rebuild the snapshot, your graph has the assets and incidents but no domains or pages. Run `scripts/build_graph.py` again after creating the domains to add them.
+- Naming: on 17 December 2026 Databricks renamed Genie Ontology to Unity Ontology, and Ontology Manager became generally available on 16 December 2026. This demo was built before both changes, so it uses the old name.
 
 - The Genie benchmark numbers depend on the model and on indexing time. A brand-new agent may take a while to show up in Genie One's search.
 - The explorer is a demo visualization built on the public APIs. It is not the Databricks Ontology Manager.

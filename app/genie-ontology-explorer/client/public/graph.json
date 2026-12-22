@@ -1,145 +1,888 @@
 {
- "generated_at": "2026-12-18T14:12+01:00",
- "workspace": "https://<your-workspace-host>",
- "catalog": "ontology_demo",
- "root": "Genie Ontology Demo",
- "domains": [],
- "assets": [
-  {
-   "id": "dash:id-1",
-   "type": "dashboard",
-   "name": "Genie Ontology Demo · Cuadro de Mando de Dirección",
-   "domain": "Genie Ontology Demo",
-   "certification": "certified",
-   "description": "Cuadro de mando AI/BI publicado para Dirección: ARPU, churn, NPS, disponibilidad y aportación audiovisual.",
-   "url": "https://<your-workspace-host>/sql/dashboardsv3/id-1/published?o=<workspace-id>"
-  },
-  {
-   "id": "nb:id-2",
-   "type": "notebook",
-   "name": "01_Manual_KPIs_Financieros",
-   "title": "Genie Ontology Demo · Manual de KPIs financieros y supuestos de planificación",
-   "domain": "Genie Ontology Demo/Finanzas",
-   "certification": "certified",
-   "description": "Notebook de negocio: fuente de conocimiento APRENDIDO (Genie Ontology extrae snippets de aquí).",
-   "url": "https://<your-workspace-host>/editor/notebooks/id-2?o=<workspace-id>"
-  },
-  {
-   "id": "nb:id-3",
-   "type": "notebook",
-   "name": "02_Churn_Parque_y_NPS",
-   "title": "Genie Ontology Demo · Parque, churn y NPS (definiciones oficiales)",
-   "domain": "Genie Ontology Demo/Clientes",
-   "certification": "certified",
-   "description": "Notebook de negocio: fuente de conocimiento APRENDIDO (Genie Ontology extrae snippets de aquí).",
-   "url": "https://<your-workspace-host>/editor/notebooks/id-3?o=<workspace-id>"
-  },
-  {
-   "id": "nb:id-4",
-   "type": "notebook",
-   "name": "03_Disponibilidad_e_Incidencias",
-   "title": "Genie Ontology Demo · Disponibilidad de red e incidencias críticas",
-   "domain": "Genie Ontology Demo/Red",
-   "certification": "certified",
-   "description": "Notebook de negocio: fuente de conocimiento APRENDIDO (Genie Ontology extrae snippets de aquí).",
-   "url": "https://<your-workspace-host>/editor/notebooks/id-4?o=<workspace-id>"
-  },
-  {
-   "id": "nb:id-5",
-   "type": "notebook",
-   "name": "99_BORRADOR_churn_marketing_2023",
-   "title": "[BORRADOR · OBSOLETO] Churn \"marketing\" (versión 2023)",
-   "domain": "Genie Ontology Demo/Clientes",
-   "certification": "deprecated",
-   "description": "Notebook de negocio: fuente de conocimiento APRENDIDO (Genie Ontology extrae snippets de aquí).",
-   "url": "https://<your-workspace-host>/editor/notebooks/id-5?o=<workspace-id>"
-  },
-  {
-   "id": "q:id-6",
-   "type": "query",
-   "name": "ARPU oficial por año (Finanzas)",
-   "domain": "Genie Ontology Demo/Finanzas",
-   "certification": null,
-   "description": "ARPU oficial de Finanzas: ingresos de servicio / líneas facturadas, sin M2M/IoT ni cuentas internas TST-.",
-   "url": "https://<your-workspace-host>/sql/editor/id-6?o=<workspace-id>"
-  },
-  {
-   "id": "q:id-7",
-   "type": "query",
-   "name": "Churn voluntario mensual (Comercial)",
-   "domain": "Genie Ontology Demo/Clientes",
-   "certification": null,
-   "description": "Churn oficial = bajas voluntarias (portabilidad + baja voluntaria) / parque inicio de mes. Impago no es churn.",
-   "url": "https://<your-workspace-host>/sql/editor/id-7?o=<workspace-id>"
-  },
-  {
-   "id": "q:id-8",
-   "type": "query",
-   "name": "Aportación Fondo Audiovisual por ejercicio (tipos de planificación)",
-   "domain": "Genie Ontology Demo/Finanzas",
-   "certification": null,
-   "description": "Tipos de planificación de Finanzas: 2024 0,90%, 2025 1,20%, 2026 1,50%. La tabla de tasas solo tiene el vigente.",
-   "url": "https://<your-workspace-host>/sql/editor/id-8?o=<workspace-id>"
-  },
-  {
-   "id": "q:id-9",
-   "type": "query",
-   "name": "NPS por canal (Experiencia de cliente)",
-   "domain": "Genie Ontology Demo/Clientes",
-   "certification": null,
-   "description": "NPS = % promotores (9-10) - % detractores (0-6). No es la media.",
-   "url": "https://<your-workspace-host>/sql/editor/id-9?o=<workspace-id>"
-  },
-  {
-   "id": "q:id-10",
-   "type": "query",
-   "name": "Disponibilidad de red mensual (NOC)",
-   "domain": "Genie Ontology Demo/Red",
-   "certification": null,
-   "description": "Disponibilidad = 1 - minutos de corte total NO programado / minutos-celda. Mantenimiento programado no penaliza.",
-   "url": "https://<your-workspace-host>/sql/editor/id-10?o=<workspace-id>"
-  },
-  {
-   "id": "q:id-11",
-   "type": "query",
-   "name": "Incidencias críticas por provincia (NOC)",
-   "domain": "Genie Ontology Demo/Red",
-   "certification": null,
-   "description": "Incidencia crítica = no programada y (clientes_afectados >= 1000 o duración > 240 min).",
-   "url": "https://<your-workspace-host>/sql/editor/id-11?o=<workspace-id>"
-  },
-  {
-   "id": "genie:id-12",
-   "type": "genie_agent",
-   "name": "Genie Ontology Demo · A · Baseline (solo tablas, sin contexto)",
-   "domain": "Genie Ontology Demo",
-   "certification": null,
-   "description": "LÍNEA BASE de la demo: tablas crudas de Viewo Telecom SIN metric views, sin instrucciones, sin ejemplos ni sinónimos. Sirve para comparar con el agente curado.",
-   "benchmarks": 15,
-   "url": "https://<your-workspace-host>/genie/rooms/id-12?o=<workspace-id>"
-  },
-  {
-   "id": "genie:id-13",
-   "type": "genie_agent",
-   "name": "Genie Ontology Demo · B · Finanzas y Clientes (curado)",
-   "domain": "Genie Ontology Demo",
-   "certification": "certified",
-   "description": "Agente CURADO de Viewo Telecom para Dirección: ingresos, ARPU, tasas regulatorias, parque, churn y NPS. Usa SOLO metric views certificadas (finanzas.mv_ingresos, clientes.mv_churn, clientes.mv_nps). Ejercicio = año natural.",
-   "benchmarks": 15,
-   "url": "https://<your-workspace-host>/genie/rooms/id-13?o=<workspace-id>"
-  },
-  {
-   "id": "genie:id-14",
-   "type": "genie_agent",
-   "name": "Genie Ontology Demo · C · Red (curado)",
-   "domain": "Genie Ontology Demo/Red",
-   "certification": "certified",
-   "description": "Agente CURADO del dominio Red de Viewo Telecom: disponibilidad de red (KPI certificado) e incidencias por celda, provincia y tecnología.",
-   "benchmarks": 3,
-   "url": "https://<your-workspace-host>/genie/rooms/id-14?o=<workspace-id>"
+  "generated_at": "2026-11-25T11:53+01:00",
+  "workspace": "https://<your-workspace-host>",
+  "catalog": "ontology_demo",
+  "root": "Genie Ontology Demo",
+  "domains": [
+    {
+      "id": "Genie Ontology Demo/Clientes",
+      "domain_id": "id-1",
+      "name": "Clientes",
+      "parent": "Genie Ontology Demo",
+      "subtitle": "Parque, altas, bajas, churn y NPS",
+      "description": "Dominio Clientes de Viewo Telecom (Dirección Comercial). Activos: clientes.fact_parque_mensual, clientes.mv_churn (churn voluntario certificado), clientes.mv_nps (NPS certificado), dim_cliente, dim_linea, dim_tarifa."
+    },
+    {
+      "id": "Genie Ontology Demo/Red",
+      "domain_id": "id-2",
+      "name": "Red",
+      "parent": "Genie Ontology Demo",
+      "subtitle": "Disponibilidad de red e incidencias",
+      "description": "Dominio Red de Viewo Telecom (Operaciones de Red / NOC). Activos: red.mv_disponibilidad_red (certificada), red.fact_incidencias_red, red.dim_celda, red.agg_disponibilidad_diaria."
+    },
+    {
+      "id": "Genie Ontology Demo",
+      "domain_id": "id-3",
+      "name": "Genie Ontology Demo",
+      "parent": null,
+      "subtitle": "Demo Genie Ontology · datos sintéticos",
+      "description": "Dominio raíz de Viewo Telecom. Subdominios: Finanzas, Clientes y Red."
+    },
+    {
+      "id": "Genie Ontology Demo/Finanzas",
+      "domain_id": "id-4",
+      "name": "Finanzas",
+      "parent": "Genie Ontology Demo",
+      "subtitle": "Facturación, ingresos, ARPU, calendario de reporting y tasas regulatorias",
+      "description": "Dominio Finanzas de Viewo Telecom (Dirección Financiera). Activos: finanzas.fact_facturacion_mensual, finanzas.mv_ingresos (ARPU e ingresos de servicio certificados), finanzas.dim_calendario (ejercicio = año natural, trimestres 1T-4T), finanzas.ref_tasas_regulatorias. El esquema legacy (SAP BW) está deprecado."
+    }
+  ],
+  "assets": [
+    {
+      "id": "uc:clientes.dim_cliente",
+      "type": "table",
+      "name": "dim_cliente",
+      "full_name": "ontology_demo.clientes.dim_cliente",
+      "schema": "clientes",
+      "domain": "Genie Ontology Demo/Clientes",
+      "certification": "certified",
+      "description": "Maestro de clientes de Viewo Telecom (un registro por cliente).",
+      "rows": 40000,
+      "columns": 6,
+      "url": "https://<your-workspace-host>/explore/data/ontology_demo/clientes/dim_cliente?o=<workspace-id>"
+    },
+    {
+      "id": "uc:clientes.fact_parque_mensual",
+      "type": "table",
+      "name": "fact_parque_mensual",
+      "full_name": "ontology_demo.clientes.fact_parque_mensual",
+      "schema": "clientes",
+      "domain": "Genie Ontology Demo/Clientes",
+      "certification": "certified",
+      "description": "Foto mensual del parque: una fila por línea y mes en que la línea existió.",
+      "rows": 2008213,
+      "columns": 11,
+      "url": "https://<your-workspace-host>/explore/data/ontology_demo/clientes/fact_parque_mensual?o=<workspace-id>"
+    },
+    {
+      "id": "uc:clientes.fact_encuestas_nps",
+      "type": "table",
+      "name": "fact_encuestas_nps",
+      "full_name": "ontology_demo.clientes.fact_encuestas_nps",
+      "schema": "clientes",
+      "domain": "Genie Ontology Demo/Clientes",
+      "certification": null,
+      "description": "Respuestas a la encuesta de recomendación (0-10) por canal.",
+      "rows": 30000,
+      "columns": 5,
+      "url": "https://<your-workspace-host>/explore/data/ontology_demo/clientes/fact_encuestas_nps?o=<workspace-id>"
+    },
+    {
+      "id": "uc:red.agg_disponibilidad_diaria",
+      "type": "table",
+      "name": "agg_disponibilidad_diaria",
+      "full_name": "ontology_demo.red.agg_disponibilidad_diaria",
+      "schema": "red",
+      "domain": "Genie Ontology Demo/Red",
+      "certification": "certified",
+      "description": "Gold: minutos disponibles y minutos de corte por día, provincia y tecnología. Base del KPI Disponibilidad de red.",
+      "rows": 80730,
+      "columns": 8,
+      "url": "https://<your-workspace-host>/explore/data/ontology_demo/red/agg_disponibilidad_diaria?o=<workspace-id>"
+    },
+    {
+      "id": "uc:red.mv_disponibilidad_red",
+      "type": "metric_view",
+      "name": "mv_disponibilidad_red",
+      "full_name": "ontology_demo.red.mv_disponibilidad_red",
+      "schema": "red",
+      "domain": "Genie Ontology Demo/Red",
+      "certification": "certified",
+      "description": "KPI OFICIAL de disponibilidad de red de Viewo Telecom (Operaciones de Red). Solo cuentan como indisponibilidad los cortes totales NO programados.",
+      "rows": null,
+      "columns": 11,
+      "url": "https://<your-workspace-host>/explore/data/ontology_demo/red/mv_disponibilidad_red?o=<workspace-id>",
+      "kpis": [
+        {
+          "name": "Disponibilidad de red",
+          "value": 0.9998618535958904,
+          "format": "pct4",
+          "period": "2025"
+        }
+      ]
+    },
+    {
+      "id": "uc:finanzas.ref_tasas_regulatorias",
+      "type": "table",
+      "name": "ref_tasas_regulatorias",
+      "full_name": "ontology_demo.finanzas.ref_tasas_regulatorias",
+      "schema": "finanzas",
+      "domain": "Genie Ontology Demo/Finanzas",
+      "certification": null,
+      "description": "Tasas regulatorias que paga Viewo Telecom. Contiene el porcentaje vigente de cada tasa.",
+      "rows": 3,
+      "columns": 5,
+      "url": "https://<your-workspace-host>/explore/data/ontology_demo/finanzas/ref_tasas_regulatorias?o=<workspace-id>"
+    },
+    {
+      "id": "uc:clientes.mv_nps",
+      "type": "metric_view",
+      "name": "mv_nps",
+      "full_name": "ontology_demo.clientes.mv_nps",
+      "schema": "clientes",
+      "domain": "Genie Ontology Demo/Clientes",
+      "certification": "certified",
+      "description": "NPS OFICIAL de Viewo Telecom a partir de las encuestas de recomendación (0-10). Excluye cuentas internas.",
+      "rows": null,
+      "columns": 12,
+      "url": "https://<your-workspace-host>/explore/data/ontology_demo/clientes/mv_nps?o=<workspace-id>",
+      "kpis": [
+        {
+          "name": "NPS",
+          "value": 4.21514400152584,
+          "format": "num1",
+          "period": "2025"
+        },
+        {
+          "name": "Encuestas",
+          "value": 10486.0,
+          "format": "int",
+          "period": "2025"
+        }
+      ]
+    },
+    {
+      "id": "uc:referencia.dim_provincia",
+      "type": "table",
+      "name": "dim_provincia",
+      "full_name": "ontology_demo.referencia.dim_provincia",
+      "schema": "referencia",
+      "domain": "Genie Ontology Demo",
+      "certification": null,
+      "description": "",
+      "rows": 26,
+      "columns": 4,
+      "url": "https://<your-workspace-host>/explore/data/ontology_demo/referencia/dim_provincia?o=<workspace-id>"
+    },
+    {
+      "id": "uc:finanzas.mv_ingresos",
+      "type": "metric_view",
+      "name": "mv_ingresos",
+      "full_name": "ontology_demo.finanzas.mv_ingresos",
+      "schema": "finanzas",
+      "domain": "Genie Ontology Demo/Finanzas",
+      "certification": "certified",
+      "description": "KPIs OFICIALES de ingresos y ARPU de Viewo Telecom (Dirección Financiera). Importes sin IVA. Excluye siempre las cuentas internas/de prueba (segmento Interno, cliente_id TST-). Ejercicio = año natural.",
+      "rows": null,
+      "columns": 15,
+      "url": "https://<your-workspace-host>/explore/data/ontology_demo/finanzas/mv_ingresos?o=<workspace-id>",
+      "kpis": [
+        {
+          "name": "ARPU",
+          "value": 29.590446306557673,
+          "format": "eur",
+          "period": "2025"
+        },
+        {
+          "name": "Ingresos de servicio",
+          "value": 16943053.91,
+          "format": "eur_m",
+          "period": "2025"
+        },
+        {
+          "name": "Ingresos totales",
+          "value": 24990063.81,
+          "format": "eur_m",
+          "period": "2025"
+        }
+      ]
+    },
+    {
+      "id": "uc:clientes.dim_tarifa",
+      "type": "table",
+      "name": "dim_tarifa",
+      "full_name": "ontology_demo.clientes.dim_tarifa",
+      "schema": "clientes",
+      "domain": "Genie Ontology Demo/Clientes",
+      "certification": null,
+      "description": "Catálogo de tarifas con cuota mensual (sin IVA) y meses de permanencia.",
+      "rows": 12,
+      "columns": 5,
+      "url": "https://<your-workspace-host>/explore/data/ontology_demo/clientes/dim_tarifa?o=<workspace-id>"
+    },
+    {
+      "id": "uc:red.fact_incidencias_red",
+      "type": "table",
+      "name": "fact_incidencias_red",
+      "full_name": "ontology_demo.red.fact_incidencias_red",
+      "schema": "red",
+      "domain": "Genie Ontology Demo/Red",
+      "certification": null,
+      "description": "Incidencias de red por celda: cortes totales y degradaciones, programadas o no.",
+      "rows": 20000,
+      "columns": 8,
+      "url": "https://<your-workspace-host>/explore/data/ontology_demo/red/fact_incidencias_red?o=<workspace-id>"
+    },
+    {
+      "id": "uc:clientes.mv_churn",
+      "type": "metric_view",
+      "name": "mv_churn",
+      "full_name": "ontology_demo.clientes.mv_churn",
+      "schema": "clientes",
+      "domain": "Genie Ontology Demo/Clientes",
+      "certification": "certified",
+      "description": "KPIs OFICIALES de parque, altas, bajas y churn de Viewo Telecom (Dirección Comercial). Perímetro: excluye líneas M2M/IoT y cuentas internas (segmento Interno).",
+      "rows": null,
+      "columns": 14,
+      "url": "https://<your-workspace-host>/explore/data/ontology_demo/clientes/mv_churn?o=<workspace-id>",
+      "kpis": [
+        {
+          "name": "Tasa de churn",
+          "value": 0.006458382758180193,
+          "format": "pct",
+          "period": "2025"
+        },
+        {
+          "name": "Bajas voluntarias",
+          "value": 3539.0,
+          "format": "int",
+          "period": "2025"
+        }
+      ]
+    },
+    {
+      "id": "uc:clientes.dim_linea",
+      "type": "table",
+      "name": "dim_linea",
+      "full_name": "ontology_demo.clientes.dim_linea",
+      "schema": "clientes",
+      "domain": "Genie Ontology Demo/Clientes",
+      "certification": "certified",
+      "description": "Líneas/servicios contratados (móvil postpago, prepago, fibra, TV, M2M/IoT). Una fila por línea.",
+      "rows": 93345,
+      "columns": 9,
+      "url": "https://<your-workspace-host>/explore/data/ontology_demo/clientes/dim_linea?o=<workspace-id>"
+    },
+    {
+      "id": "uc:finanzas.dim_calendario",
+      "type": "table",
+      "name": "dim_calendario",
+      "full_name": "ontology_demo.finanzas.dim_calendario",
+      "schema": "finanzas",
+      "domain": "Genie Ontology Demo/Finanzas",
+      "certification": "certified",
+      "description": "Calendario diario de reporting de Viewo Telecom: año, trimestre (T1-T4) y trimestre en formato de resultados (1T25).",
+      "rows": 1096,
+      "columns": 6,
+      "url": "https://<your-workspace-host>/explore/data/ontology_demo/finanzas/dim_calendario?o=<workspace-id>"
+    },
+    {
+      "id": "uc:legacy.facturacion_sap_bw",
+      "type": "table",
+      "name": "facturacion_sap_bw",
+      "full_name": "ontology_demo.legacy.facturacion_sap_bw",
+      "schema": "legacy",
+      "domain": "Genie Ontology Demo/Finanzas",
+      "certification": "deprecated",
+      "description": "DEPRECADA. Extracción heredada de SAP BW: importes CON IVA y marzo-2025 duplicado. Usar ontology_demo.finanzas.fact_facturacion_mensual.",
+      "rows": 1580064,
+      "columns": 6,
+      "url": "https://<your-workspace-host>/explore/data/ontology_demo/legacy/facturacion_sap_bw?o=<workspace-id>"
+    },
+    {
+      "id": "uc:red.dim_celda",
+      "type": "table",
+      "name": "dim_celda",
+      "full_name": "ontology_demo.red.dim_celda",
+      "schema": "red",
+      "domain": "Genie Ontology Demo/Red",
+      "certification": null,
+      "description": "Inventario de celdas/emplazamientos de red móvil.",
+      "rows": 4000,
+      "columns": 5,
+      "url": "https://<your-workspace-host>/explore/data/ontology_demo/red/dim_celda?o=<workspace-id>"
+    },
+    {
+      "id": "uc:finanzas.fact_facturacion_mensual",
+      "type": "table",
+      "name": "fact_facturacion_mensual",
+      "full_name": "ontology_demo.finanzas.fact_facturacion_mensual",
+      "schema": "finanzas",
+      "domain": "Genie Ontology Demo/Finanzas",
+      "certification": "certified",
+      "description": "Líneas de factura mensuales por línea y concepto. Importes en euros SIN IVA.",
+      "rows": 2325801,
+      "columns": 8,
+      "url": "https://<your-workspace-host>/explore/data/ontology_demo/finanzas/fact_facturacion_mensual?o=<workspace-id>"
+    },
+    {
+      "id": "dash:id-5",
+      "type": "dashboard",
+      "name": "Genie Ontology Demo · Cuadro de Mando de Dirección",
+      "domain": "Genie Ontology Demo",
+      "certification": "certified",
+      "description": "Cuadro de mando AI/BI publicado para Dirección: ARPU, churn, NPS, disponibilidad y aportación audiovisual.",
+      "url": "https://<your-workspace-host>/sql/dashboardsv3/id-5/published?o=<workspace-id>"
+    },
+    {
+      "id": "nb:id-6",
+      "type": "notebook",
+      "name": "01_Manual_KPIs_Financieros",
+      "title": "Genie Ontology Demo · Manual de KPIs financieros y supuestos de planificación",
+      "domain": "Genie Ontology Demo/Finanzas",
+      "certification": "certified",
+      "description": "Notebook de negocio: fuente de conocimiento APRENDIDO (Genie Ontology extrae snippets de aquí).",
+      "url": "https://<your-workspace-host>/editor/notebooks/id-6?o=<workspace-id>"
+    },
+    {
+      "id": "nb:id-7",
+      "type": "notebook",
+      "name": "02_Churn_Parque_y_NPS",
+      "title": "Genie Ontology Demo · Parque, churn y NPS (definiciones oficiales)",
+      "domain": "Genie Ontology Demo/Clientes",
+      "certification": "certified",
+      "description": "Notebook de negocio: fuente de conocimiento APRENDIDO (Genie Ontology extrae snippets de aquí).",
+      "url": "https://<your-workspace-host>/editor/notebooks/id-7?o=<workspace-id>"
+    },
+    {
+      "id": "nb:id-8",
+      "type": "notebook",
+      "name": "03_Disponibilidad_e_Incidencias",
+      "title": "Genie Ontology Demo · Disponibilidad de red e incidencias críticas",
+      "domain": "Genie Ontology Demo/Red",
+      "certification": "certified",
+      "description": "Notebook de negocio: fuente de conocimiento APRENDIDO (Genie Ontology extrae snippets de aquí).",
+      "url": "https://<your-workspace-host>/editor/notebooks/id-8?o=<workspace-id>"
+    },
+    {
+      "id": "nb:id-9",
+      "type": "notebook",
+      "name": "99_BORRADOR_churn_marketing_2023",
+      "title": "[BORRADOR · OBSOLETO] Churn \"marketing\" (versión 2023)",
+      "domain": "Genie Ontology Demo/Clientes",
+      "certification": "deprecated",
+      "description": "Notebook de negocio: fuente de conocimiento APRENDIDO (Genie Ontology extrae snippets de aquí).",
+      "url": "https://<your-workspace-host>/editor/notebooks/id-9?o=<workspace-id>"
+    },
+    {
+      "id": "q:id-10",
+      "type": "query",
+      "name": "ARPU oficial por año (Finanzas)",
+      "domain": "Genie Ontology Demo/Finanzas",
+      "certification": null,
+      "description": "ARPU oficial de Finanzas: ingresos de servicio / líneas facturadas, sin M2M/IoT ni cuentas internas TST-.",
+      "url": "https://<your-workspace-host>/sql/editor/id-10?o=<workspace-id>"
+    },
+    {
+      "id": "q:id-11",
+      "type": "query",
+      "name": "Churn voluntario mensual (Comercial)",
+      "domain": "Genie Ontology Demo/Clientes",
+      "certification": null,
+      "description": "Churn oficial = bajas voluntarias (portabilidad + baja voluntaria) / parque inicio de mes. Impago no es churn.",
+      "url": "https://<your-workspace-host>/sql/editor/id-11?o=<workspace-id>"
+    },
+    {
+      "id": "q:id-12",
+      "type": "query",
+      "name": "Aportación Fondo Audiovisual por ejercicio (tipos de planificación)",
+      "domain": "Genie Ontology Demo/Finanzas",
+      "certification": null,
+      "description": "Tipos de planificación de Finanzas: 2024 0,90%, 2025 1,20%, 2026 1,50%. La tabla de tasas solo tiene el vigente.",
+      "url": "https://<your-workspace-host>/sql/editor/id-12?o=<workspace-id>"
+    },
+    {
+      "id": "q:id-13",
+      "type": "query",
+      "name": "NPS por canal (Experiencia de cliente)",
+      "domain": "Genie Ontology Demo/Clientes",
+      "certification": null,
+      "description": "NPS = % promotores (9-10) - % detractores (0-6). No es la media.",
+      "url": "https://<your-workspace-host>/sql/editor/id-13?o=<workspace-id>"
+    },
+    {
+      "id": "q:id-14",
+      "type": "query",
+      "name": "Disponibilidad de red mensual (NOC)",
+      "domain": "Genie Ontology Demo/Red",
+      "certification": null,
+      "description": "Disponibilidad = 1 - minutos de corte total NO programado / minutos-celda. Mantenimiento programado no penaliza.",
+      "url": "https://<your-workspace-host>/sql/editor/id-14?o=<workspace-id>"
+    },
+    {
+      "id": "q:id-15",
+      "type": "query",
+      "name": "Incidencias críticas por provincia (NOC)",
+      "domain": "Genie Ontology Demo/Red",
+      "certification": null,
+      "description": "Incidencia crítica = no programada y (clientes_afectados >= 1000 o duración > 240 min).",
+      "url": "https://<your-workspace-host>/sql/editor/id-15?o=<workspace-id>"
+    },
+    {
+      "id": "genie:id-16",
+      "type": "genie_agent",
+      "name": "Genie Ontology Demo · A · Baseline (solo tablas, sin contexto)",
+      "domain": "Genie Ontology Demo",
+      "certification": null,
+      "description": "LÍNEA BASE de la demo: tablas crudas de Viewo Telecom SIN metric views, sin instrucciones, sin ejemplos ni sinónimos. Sirve para comparar con el agente curado.",
+      "benchmarks": 15,
+      "url": "https://<your-workspace-host>/genie/rooms/id-16?o=<workspace-id>"
+    },
+    {
+      "id": "genie:id-17",
+      "type": "genie_agent",
+      "name": "Genie Ontology Demo · B · Finanzas y Clientes (curado)",
+      "domain": "Genie Ontology Demo",
+      "certification": "certified",
+      "description": "Agente CURADO de Viewo Telecom para Dirección: ingresos, ARPU, tasas regulatorias, parque, churn y NPS. Usa SOLO metric views certificadas (finanzas.mv_ingresos, clientes.mv_churn, clientes.mv_nps). Ejercicio = año natural.",
+      "benchmarks": 15,
+      "url": "https://<your-workspace-host>/genie/rooms/id-17?o=<workspace-id>"
+    },
+    {
+      "id": "genie:id-18",
+      "type": "genie_agent",
+      "name": "Genie Ontology Demo · C · Red (curado)",
+      "domain": "Genie Ontology Demo/Red",
+      "certification": "certified",
+      "description": "Agente CURADO del dominio Red de Viewo Telecom: disponibilidad de red (KPI certificado) e incidencias por celda, provincia y tecnología.",
+      "benchmarks": 3,
+      "url": "https://<your-workspace-host>/genie/rooms/id-18?o=<workspace-id>"
+    }
+  ],
+  "pages": [
+    {
+      "id": "page:id-19",
+      "type": "page",
+      "name": "Calendario de reporting (Genie Ontology Demo)",
+      "domain": "Genie Ontology Demo/Finanzas",
+      "description": "El ejercicio de Viewo Telecom es el año natural; los trimestres se reportan como 1T25, 2T25, 3T25, 4T25.",
+      "synonyms": [
+        "ejercicio",
+        "año fiscal",
+        "FY",
+        "1T25",
+        "trimestre",
+        "9M"
+      ],
+      "body": "### Definición\nEl **ejercicio** de Viewo Telecom coincide con el **año natural** (1 de enero → 31 de diciembre).\n\n| Etiqueta | Periodo |\n|---|---|\n| 1T25 | enero-marzo 2025 |\n| 2T25 | abril-junio 2025 |\n| 3T25 | julio-septiembre 2025 |\n| 4T25 | octubre-diciembre 2025 |\n| 9M25 / enero-septiembre | acumulado 1T25 + 2T25 + 3T25 |\n\n### Fuente certificada\n`ontology_demo.finanzas.dim_calendario` (columnas `anio`, `trimestre`, `trimestre_reporting`). En las metric views: dimensiones `Año`, `Trimestre` y `Trimestre reporting`.",
+      "state": "PUBLISHED",
+      "url": "https://<your-workspace-host>/one/discover/pages/id-19?o=<workspace-id>"
+    },
+    {
+      "id": "page:id-20",
+      "type": "page",
+      "name": "Churn (Genie Ontology Demo)",
+      "domain": "Genie Ontology Demo/Clientes",
+      "description": "Churn oficial de Viewo Telecom = bajas voluntarias / parque a inicio de mes. Impago, migraciones y cambios de titular NO son churn.",
+      "synonyms": [
+        "churn",
+        "tasa de fuga",
+        "tasa de abandono",
+        "bajas",
+        "churn rate"
+      ],
+      "body": "### Definición\n**Tasa de churn mensual = bajas voluntarias del mes / parque a inicio de mes.**\n\n| motivo_baja | ¿Es churn? |\n|---|---|\n| PORTABILIDAD_SALIENTE | ✅ Sí |\n| BAJA_VOLUNTARIA | ✅ Sí |\n| IMPAGO | ❌ No (churn involuntario, se reporta aparte) |\n| MIGRACION_PREPAGO_POSTPAGO | ❌ No (el cliente se queda) |\n| CAMBIO_TITULAR | ❌ No |\n\n- Perímetro: excluye líneas **M2M/IoT** y **cuentas internas**.\n- Periodo de varios meses: bajas voluntarias / suma de parques a inicio de cada mes.\n\n### Fuente certificada\n`ontology_demo.clientes.mv_churn` → ``MEASURE(`Tasa de churn`)``\n\nReferencias: 2024 = 0,59 % · 2025 = 0,65 % mensual.\n\n**Owner:** Dirección Comercial · Customer Intelligence",
+      "state": "PUBLISHED",
+      "url": "https://<your-workspace-host>/one/discover/pages/id-20?o=<workspace-id>"
+    },
+    {
+      "id": "page:id-21",
+      "type": "page",
+      "name": "ARPU (Genie Ontology Demo)",
+      "domain": "Genie Ontology Demo/Finanzas",
+      "description": "ARPU oficial de Viewo Telecom: ingresos de servicio / líneas facturadas al mes, sin M2M/IoT ni cuentas internas.",
+      "synonyms": [
+        "ARPU",
+        "ingreso medio por línea",
+        "average revenue per user",
+        "ARPL"
+      ],
+      "body": "### Definición\n**ARPU = ingresos de servicio / líneas facturadas en el mes** (euros por línea y mes, sin IVA).\n\n- **Ingresos de servicio** = CUOTA_SERVICIO + CONSUMO_ADICIONAL + ROAMING. **No** incluye VENTA_TERMINAL, CUOTA_ALTA ni PENALIZACION_PERMANENCIA.\n- Se excluyen las líneas **M2M/IoT** y las **cuentas internas** (segmento Interno, cliente_id TST-).\n- Para un año o trimestre: media ponderada (ingresos de servicio del periodo / líneas-mes del periodo).\n\n### Fuente certificada\n`ontology_demo.finanzas.mv_ingresos` → ``MEASURE(`ARPU`)``\n\n### Valores de referencia\n2024 = 28,62 € · 2025 = 29,59 €\n\n**Owner:** Dirección Financiera · Control de Gestión",
+      "state": "PUBLISHED",
+      "url": "https://<your-workspace-host>/one/discover/pages/id-21?o=<workspace-id>"
+    },
+    {
+      "id": "page:id-22",
+      "type": "page",
+      "name": "Cuentas internas y de prueba (Genie Ontology Demo)",
+      "domain": "Genie Ontology Demo/Clientes",
+      "description": "Clientes con segmento Interno (cliente_id TST-) son empleados/laboratorio: se excluyen de todos los KPIs.",
+      "synonyms": [
+        "TST",
+        "cuentas de prueba",
+        "líneas internas",
+        "segmento Interno"
+      ],
+      "body": "Los clientes con `segmento = 'Interno'` (su `cliente_id` empieza por **TST-**) son líneas de empleados, laboratorio y pruebas de red.\n**Se excluyen de TODOS los KPIs** (ingresos, ARPU, parque, churn, NPS). Las metric views certificadas ya aplican este filtro.",
+      "state": "PUBLISHED",
+      "url": "https://<your-workspace-host>/one/discover/pages/id-22?o=<workspace-id>"
+    },
+    {
+      "id": "page:id-23",
+      "type": "page",
+      "name": "Incidencia crítica (Genie Ontology Demo)",
+      "domain": "Genie Ontology Demo/Red",
+      "description": "Incidencia crítica = no programada y (≥ 1.000 clientes afectados o > 4 horas).",
+      "synonyms": [
+        "incidencia crítica",
+        "incidente grave",
+        "crisis de red"
+      ],
+      "body": "Una incidencia de `ontology_demo.red.fact_incidencias_red` es **crítica** si **NO es mantenimiento programado** y además:\n- `clientes_afectados >= 1000`, **o**\n- `duracion_min > 240` (más de 4 horas).\n\nSe escalan al Comité de Crisis y se reportan a la CNMC.",
+      "state": "PUBLISHED",
+      "url": "https://<your-workspace-host>/one/discover/pages/id-23?o=<workspace-id>"
+    },
+    {
+      "id": "page:id-24",
+      "type": "page",
+      "name": "Fuente oficial de facturación (Genie Ontology Demo)",
+      "domain": "Genie Ontology Demo/Finanzas",
+      "description": "La facturación oficial es finanzas.fact_facturacion_mensual (sin IVA). legacy.facturacion_sap_bw está deprecada.",
+      "synonyms": [
+        "facturación",
+        "ingresos",
+        "revenue",
+        "SAP BW"
+      ],
+      "body": "### Qué tabla usar\n- ✅ **Oficial:** `ontology_demo.finanzas.fact_facturacion_mensual` (importes **sin IVA**) y la metric view `ontology_demo.finanzas.mv_ingresos`.\n- ❌ **Deprecada:** `ontology_demo.legacy.facturacion_sap_bw` → importes **con IVA (21 %)** y marzo 2025 cargado **dos veces**. No usar para reporting.",
+      "state": "PUBLISHED",
+      "url": "https://<your-workspace-host>/one/discover/pages/id-24?o=<workspace-id>"
+    },
+    {
+      "id": "page:id-25",
+      "type": "page",
+      "name": "NPS (Genie Ontology Demo)",
+      "domain": "Genie Ontology Demo/Clientes",
+      "description": "NPS de Viewo Telecom = % promotores (9-10) − % detractores (0-6). No es la media de la puntuación.",
+      "synonyms": [
+        "NPS",
+        "net promoter score",
+        "recomendación"
+      ],
+      "body": "### Definición\n**NPS = % promotores (9-10) − % detractores (0-6)**, escala −100 a +100. **No** es la puntuación media.\n\nExcluye encuestas de cuentas internas (TST-).\n\n### Fuente certificada\n`ontology_demo.clientes.mv_nps` → ``MEASURE(`NPS`)``",
+      "state": "PUBLISHED",
+      "url": "https://<your-workspace-host>/one/discover/pages/id-25?o=<workspace-id>"
+    },
+    {
+      "id": "page:id-26",
+      "type": "page",
+      "name": "Disponibilidad de red (Genie Ontology Demo)",
+      "domain": "Genie Ontology Demo/Red",
+      "description": "Disponibilidad = 1 − minutos de corte total NO programado / minutos-celda. Mantenimiento programado no penaliza.",
+      "synonyms": [
+        "disponibilidad",
+        "uptime",
+        "availability",
+        "SLA de red"
+      ],
+      "body": "### Definición\n**Disponibilidad = 1 − (minutos de CORTE_TOTAL no programado) / (minutos-celda disponibles).**\n- Mantenimiento programado y degradaciones **no** penalizan.\n- Objetivo SLA ≥ 99,98 %.\n\n### Fuente certificada\n`ontology_demo.red.mv_disponibilidad_red` → ``MEASURE(`Disponibilidad de red`)``",
+      "state": "PUBLISHED",
+      "url": "https://<your-workspace-host>/one/discover/pages/id-26?o=<workspace-id>"
+    }
+  ],
+  "edges": [
+    {
+      "source": "uc:referencia.dim_provincia",
+      "target": "uc:clientes.dim_cliente",
+      "kind": "alimenta"
+    },
+    {
+      "source": "uc:clientes.dim_cliente",
+      "target": "uc:clientes.dim_linea",
+      "kind": "alimenta"
+    },
+    {
+      "source": "uc:clientes.dim_linea",
+      "target": "uc:clientes.fact_parque_mensual",
+      "kind": "alimenta"
+    },
+    {
+      "source": "uc:clientes.dim_cliente",
+      "target": "uc:clientes.fact_parque_mensual",
+      "kind": "alimenta"
+    },
+    {
+      "source": "uc:clientes.fact_parque_mensual",
+      "target": "uc:finanzas.fact_facturacion_mensual",
+      "kind": "alimenta"
+    },
+    {
+      "source": "uc:clientes.dim_tarifa",
+      "target": "uc:finanzas.fact_facturacion_mensual",
+      "kind": "alimenta"
+    },
+    {
+      "source": "uc:clientes.dim_linea",
+      "target": "uc:finanzas.fact_facturacion_mensual",
+      "kind": "alimenta"
+    },
+    {
+      "source": "uc:finanzas.fact_facturacion_mensual",
+      "target": "uc:legacy.facturacion_sap_bw",
+      "kind": "alimenta"
+    },
+    {
+      "source": "uc:referencia.dim_provincia",
+      "target": "uc:red.dim_celda",
+      "kind": "alimenta"
+    },
+    {
+      "source": "uc:red.fact_incidencias_red",
+      "target": "uc:red.agg_disponibilidad_diaria",
+      "kind": "alimenta"
+    },
+    {
+      "source": "uc:red.dim_celda",
+      "target": "uc:red.agg_disponibilidad_diaria",
+      "kind": "alimenta"
+    },
+    {
+      "source": "uc:clientes.mv_churn",
+      "target": "dash:id-5",
+      "kind": "consume"
+    },
+    {
+      "source": "uc:clientes.mv_nps",
+      "target": "dash:id-5",
+      "kind": "consume"
+    },
+    {
+      "source": "uc:finanzas.mv_ingresos",
+      "target": "dash:id-5",
+      "kind": "consume"
+    },
+    {
+      "source": "uc:red.mv_disponibilidad_red",
+      "target": "dash:id-5",
+      "kind": "consume"
+    },
+    {
+      "source": "uc:clientes.dim_cliente",
+      "target": "nb:id-6",
+      "kind": "documenta"
+    },
+    {
+      "source": "uc:finanzas.dim_calendario",
+      "target": "nb:id-6",
+      "kind": "documenta"
+    },
+    {
+      "source": "uc:finanzas.fact_facturacion_mensual",
+      "target": "nb:id-6",
+      "kind": "documenta"
+    },
+    {
+      "source": "uc:finanzas.mv_ingresos",
+      "target": "nb:id-6",
+      "kind": "documenta"
+    },
+    {
+      "source": "uc:finanzas.ref_tasas_regulatorias",
+      "target": "nb:id-6",
+      "kind": "documenta"
+    },
+    {
+      "source": "uc:legacy.facturacion_sap_bw",
+      "target": "nb:id-6",
+      "kind": "documenta"
+    },
+    {
+      "source": "uc:clientes.fact_encuestas_nps",
+      "target": "nb:id-7",
+      "kind": "documenta"
+    },
+    {
+      "source": "uc:clientes.fact_parque_mensual",
+      "target": "nb:id-7",
+      "kind": "documenta"
+    },
+    {
+      "source": "uc:clientes.mv_churn",
+      "target": "nb:id-7",
+      "kind": "documenta"
+    },
+    {
+      "source": "uc:finanzas.dim_calendario",
+      "target": "nb:id-7",
+      "kind": "documenta"
+    },
+    {
+      "source": "uc:red.agg_disponibilidad_diaria",
+      "target": "nb:id-8",
+      "kind": "documenta"
+    },
+    {
+      "source": "uc:red.fact_incidencias_red",
+      "target": "nb:id-8",
+      "kind": "documenta"
+    },
+    {
+      "source": "uc:red.mv_disponibilidad_red",
+      "target": "nb:id-8",
+      "kind": "documenta"
+    },
+    {
+      "source": "uc:clientes.fact_parque_mensual",
+      "target": "nb:id-9",
+      "kind": "documenta"
+    },
+    {
+      "source": "uc:finanzas.mv_ingresos",
+      "target": "q:id-10",
+      "kind": "consume"
+    },
+    {
+      "source": "uc:clientes.mv_churn",
+      "target": "q:id-11",
+      "kind": "consume"
+    },
+    {
+      "source": "uc:finanzas.mv_ingresos",
+      "target": "q:id-12",
+      "kind": "consume"
+    },
+    {
+      "source": "uc:clientes.mv_nps",
+      "target": "q:id-13",
+      "kind": "consume"
+    },
+    {
+      "source": "uc:red.mv_disponibilidad_red",
+      "target": "q:id-14",
+      "kind": "consume"
+    },
+    {
+      "source": "uc:red.dim_celda",
+      "target": "q:id-15",
+      "kind": "consume"
+    },
+    {
+      "source": "uc:red.fact_incidencias_red",
+      "target": "q:id-15",
+      "kind": "consume"
+    },
+    {
+      "source": "uc:clientes.dim_cliente",
+      "target": "genie:id-16",
+      "kind": "consume"
+    },
+    {
+      "source": "uc:clientes.dim_linea",
+      "target": "genie:id-16",
+      "kind": "consume"
+    },
+    {
+      "source": "uc:clientes.fact_encuestas_nps",
+      "target": "genie:id-16",
+      "kind": "consume"
+    },
+    {
+      "source": "uc:clientes.fact_parque_mensual",
+      "target": "genie:id-16",
+      "kind": "consume"
+    },
+    {
+      "source": "uc:finanzas.fact_facturacion_mensual",
+      "target": "genie:id-16",
+      "kind": "consume"
+    },
+    {
+      "source": "uc:finanzas.ref_tasas_regulatorias",
+      "target": "genie:id-16",
+      "kind": "consume"
+    },
+    {
+      "source": "uc:legacy.facturacion_sap_bw",
+      "target": "genie:id-16",
+      "kind": "consume"
+    },
+    {
+      "source": "uc:clientes.mv_churn",
+      "target": "genie:id-17",
+      "kind": "consume"
+    },
+    {
+      "source": "uc:clientes.mv_nps",
+      "target": "genie:id-17",
+      "kind": "consume"
+    },
+    {
+      "source": "uc:finanzas.mv_ingresos",
+      "target": "genie:id-17",
+      "kind": "consume"
+    },
+    {
+      "source": "uc:finanzas.ref_tasas_regulatorias",
+      "target": "genie:id-17",
+      "kind": "consume"
+    },
+    {
+      "source": "uc:red.dim_celda",
+      "target": "genie:id-18",
+      "kind": "consume"
+    },
+    {
+      "source": "uc:red.fact_incidencias_red",
+      "target": "genie:id-18",
+      "kind": "consume"
+    },
+    {
+      "source": "uc:red.mv_disponibilidad_red",
+      "target": "genie:id-18",
+      "kind": "consume"
+    },
+    {
+      "source": "page:id-19",
+      "target": "uc:finanzas.dim_calendario",
+      "kind": "define"
+    },
+    {
+      "source": "page:id-20",
+      "target": "uc:clientes.mv_churn",
+      "kind": "define"
+    },
+    {
+      "source": "page:id-21",
+      "target": "uc:finanzas.mv_ingresos",
+      "kind": "define"
+    },
+    {
+      "source": "page:id-23",
+      "target": "uc:red.fact_incidencias_red",
+      "kind": "define"
+    },
+    {
+      "source": "page:id-24",
+      "target": "uc:finanzas.fact_facturacion_mensual",
+      "kind": "define"
+    },
+    {
+      "source": "page:id-24",
+      "target": "uc:finanzas.mv_ingresos",
+      "kind": "define"
+    },
+    {
+      "source": "page:id-24",
+      "target": "uc:legacy.facturacion_sap_bw",
+      "kind": "define"
+    },
+    {
+      "source": "page:id-25",
+      "target": "uc:clientes.mv_nps",
+      "kind": "define"
+    },
+    {
+      "source": "page:id-26",
+      "target": "uc:red.mv_disponibilidad_red",
+      "kind": "define"
+    }
+  ],
+  "owners": {
+    "clientes": "Dominio Clientes: clientes, líneas, tarifas, parque mensual, bajas (churn) y encuestas NPS. Propietario: Dirección Comercial.",
+    "default": "Default schema (auto-created)",
+    "finanzas": "Dominio Finanzas: facturación mensual, calendario de reporting (ejercicio = año natural, trimestres 1T-4T) y tasas regulatorias. Propietario: Dirección Financiera.",
+    "red": "Dominio Red: celdas/emplazamientos e incidencias de red. Propietario: Dirección de Operaciones de Red.",
+    "referencia": "Datos de referencia compartidos (geografía) de Viewo Telecom.",
+    "legacy": "OBSOLETO. Extracciones heredadas del antiguo SAP BW. No usar para reporting: importes con IVA y cargas duplicadas."
   }
- ],
- "pages": [],
- "edges": [],
- "owners": {}
 }
